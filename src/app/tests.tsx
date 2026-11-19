@@ -73,8 +73,6 @@ function tatRawLine(t: Test): string {
 export default function TestsScreen() {
   const [query, setQuery] = useState('');
   const [openKey, setOpenKey] = useState('');
-  const [scope, setScope] = useState('');
-  const [tat, setTat] = useState('');
   const [letterSel, setLetterSel] = useState('');
   const [favNames, setFavNames] = useState<string[]>([]);
   const [recents, setRecents] = useState<string[]>([]);
@@ -120,10 +118,7 @@ export default function TestsScreen() {
     onEnd: () => { dragAnchor.current = null; },
   }).props;
 
-  const filters: Filters = {
-    scope: scope ? scope as 'In-house' | 'Outsourced' : undefined,
-    tat: tat ? tat as 'Fast' | 'Moderate' | 'Slow' : undefined,
-  };
+  const filters: Filters = {};
 
   const browsing = !query;
   const matches = query ? searchTests(query, filters) : browseTests(filters);
@@ -155,7 +150,7 @@ export default function TestsScreen() {
           {'⚗️ Lab tests — '}{LAB_TESTS.length} on file
         </Text>
 
-        {/* Search box + filter chips */}
+        {/* Search box */}
         <View style={{ padding: 12, borderRadius: 18, backgroundColor: 'rgba(103,232,249,0.07)', borderColor: 'rgba(103,232,249,0.55)', borderWidth: 1 }}>
           <TextInput
             style={{ fontSize: 17, color: '#E8F4FF', padding: 6, minHeight: 44 }}
@@ -163,39 +158,6 @@ export default function TestsScreen() {
             autoCorrect={false}
             onChangeText={onText}
           />
-        </View>
-
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Pressable
-            accessibilityLabel={scope ? 'Showing in-house tests only. Tap to clear' : 'Filter to in-house tests'}
-            onPress={() => { setScope(scope ? '' : 'In-house'); }}
-            animationDuration={160}
-            style={{ paddingVertical: 12, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, minWidth: 96, minHeight: 44, backgroundColor: scope ? 'rgba(244,114,182,0.16)' : 'rgba(244,114,182,0.06)', borderColor: scope ? 'rgba(244,114,182,0.7)' : 'rgba(244,114,182,0.35)' }}
-          >
-            <Text style={{ fontSize: 13, fontWeight: '700', color: scope ? '#E8F4FF' : '#8FB8CC' }}>
-              {scope ? '● In-house only · tap to clear' : '○ In-house'}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityLabel={scope === 'Outsourced' ? 'Showing outsourced tests only. Tap to clear' : 'Filter to outsourced tests'}
-            onPress={() => { setScope(scope === 'Outsourced' ? '' : 'Outsourced'); }}
-            animationDuration={160}
-            style={{ paddingVertical: 12, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, minWidth: 96, minHeight: 44, backgroundColor: scope === 'Outsourced' ? 'rgba(103,232,249,0.16)' : 'rgba(103,232,249,0.06)', borderColor: scope === 'Outsourced' ? 'rgba(103,232,249,0.7)' : 'rgba(103,232,249,0.35)' }}
-          >
-            <Text style={{ fontSize: 13, fontWeight: '700', color: scope === 'Outsourced' ? '#E8F4FF' : '#8FB8CC' }}>
-              {scope === 'Outsourced' ? '● Outsourced only · tap to clear' : '○ Outsourced'}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityLabel={tat ? `Filter TAT ${tat}. Tap to clear` : 'Filter to fast TAT tests'}
-            onPress={() => { setTat(tat ? '' : 'Fast'); }}
-            animationDuration={160}
-            style={{ paddingVertical: 12, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, minWidth: 96, minHeight: 44, backgroundColor: tat ? 'rgba(74,222,128,0.16)' : 'rgba(74,222,128,0.06)', borderColor: tat ? 'rgba(74,222,128,0.7)' : 'rgba(74,222,128,0.35)' }}
-          >
-            <Text style={{ fontSize: 13, fontWeight: '700', color: tat ? '#E8F4FF' : '#8FB8CC' }}>
-              {tat ? `● TAT ${tat} · tap to clear` : '○ TAT fast'}
-            </Text>
-          </Pressable>
         </View>
 
         {/* Recent queries strip */}
