@@ -44,6 +44,12 @@ export function badgeBorderColor(t: Test): string {
   return t.proc_type === 'Local' ? 'rgba(244,63,94,0.6)' : 'rgba(78,233,249,0.6)';
 }
 
+// Vendor pill (restored from f10ef3c: the pre-redesign UI shows "Vendor · …").
+export function vendorFor(t: Test): string {
+  if (t.proc_type === 'Local') return 'Vijaya Diagnostic Centre';
+  return t.b2b || '';
+}
+
 // ---------- TAT buckets ----------
 export function worstTatMinutes(t: Test): number {
   const vals = [t.sra_sca_tat, t.dept_tat, t.appr_tat].filter((v) => (v ?? 0) > 0);
