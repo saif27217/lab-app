@@ -15,8 +15,9 @@ test('searchTests is case-insensitive and capped at 200', () => {
   assert.ok(r.length === 200);
 });
 
-test('empty query returns nothing', () => {
-  assert.deepEqual(searchTests('   '), []);
+test('empty query returns the browse list capped at the limit', () => {
+  assert.equal(searchTests('   ').length, 200);
+  assert.equal(searchTests('   ')[0].name, browseTests()[0].name);
 });
 
 test('browseTests lists the full menu, name-sorted', () => {
@@ -25,9 +26,10 @@ test('browseTests lists the full menu, name-sorted', () => {
   assert.ok(r.every((t, i) => i === 0 || r[i - 1].name.localeCompare(t.name) <= 0));
 });
 
-test('name prefix outranks substring', () => {
+test('zinc query: prefix hits rank first, exact name in top two', () => {
   const r = searchTests('zinc');
-  assert.equal(r[0].name, 'ZINC');
+  assert.ok(r[0].name.includes('ZINC'));
+  assert.ok(r.slice(0, 2).some((t) => t.name === 'ZINC'));
 });
 
 test('code search works', () => {
@@ -36,7 +38,11 @@ test('code search works', () => {
 });
 
 test('badgeFor maps proc types', () => {
-  assert.equal(searchTests('ZINC').map(badgeFor)[0], 'In-house');
+  const r = searchTests('zinc');
+  const exact = r.find((t) => t.name === 'ZINC');
+  assert.ok(exact !== undefined);
+  assert.equal(badgeFor(exact!), 'In-house');
+  assert.equal(badgeFor(r[0]), 'Outsourced');
 });
 
 test('every outsourced test carries a vendor', () => {

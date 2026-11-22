@@ -1,4 +1,4 @@
-import { LAB_TESTS, LAB_TEST_RECORDS as RAW_TESTS } from './labTests';
+import { LAB_TESTS, LAB_TEST_RECORDS as RAW_TESTS } from './labTests.ts';
 
 // Typed catalogue loaded from the JSON emitted by scripts/extract_test_menu.py.
 // Kept as data so the searchable name list (LAB_TESTS) and the rich records stay in sync.
