@@ -95,7 +95,6 @@ function secondaryLines(t: Test) {
 export default function TestsScreen() {
   const [query, setQuery] = useState('');
   const [openKey, setOpenKey] = useState('');
-  const [recents, setRecents] = useState<string[]>([]);
   const [favNames, setFavNames] = useState<string[]>([]);
 
   const browsing = !query;
@@ -105,11 +104,6 @@ export default function TestsScreen() {
 
   function onText(v: string) {
     setQuery(v);
-    const trimmed = v.trim();
-    if (!trimmed) return;
-    // onChangeText fires per keystroke: drop any earlier recent that is a
-    // prefix of this value, so "z→zi→zin→zinc" leaves one entry.
-    setRecents([trimmed, ...recents.filter((r) => r !== trimmed && !trimmed.startsWith(r))].slice(0, 5));
   }
 
   function toggleFav(name: string) {
@@ -143,23 +137,6 @@ export default function TestsScreen() {
             ? `${matches.length} match${matches.length === 1 ? '' : 'es'}${matches.length > MAX_ROWS ? ` · showing first ${MAX_ROWS}, scroll for more` : ' · scroll for more'}`
             : `Full menu · ${matches.length} tests · ${matches.filter((t) => t.proc_type === 'Local').length} in-house · ${matches.filter((t) => t.proc_type === 'OutSource').length} outsourced${favNames.length ? ` · ${favNames.length} pinned` : ''}`}
         </Text>
-
-        {recents.length && !browsing ? (
-          <ScrollView horizontal style={styles.railScroll} showsHorizontalScrollIndicator={false}>
-            {recents.map((r) => (
-              <Pressable
-                key={r}
-                accessibilityLabel={`Search again for ${r}`}
-                onPress={() => {
-                  setQuery(r);
-                }}
-                style={styles.recentChip}
-              >
-                <Text style={styles.recentChipText} numberOfLines={1}>{`\u21A6 ${r}`}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        ) : null}
 
         <ScrollView style={styles.resultsScroll}>
           {groups.map((g) => (
@@ -346,9 +323,6 @@ const styles = StyleSheet.create({
   tatBand: { fontSize: 11, color: '#8FB8CC' },
   noteBullet: { fontSize: 13, color: '#C9DCF0', lineHeight: 18, marginLeft: 4 },
   cardHint: { fontSize: 11, color: '#5F7A92' },
-  railScroll: { flex: 0, height: 56, marginTop: 4, marginBottom: 4 },
-  recentChip: { minWidth: 40, minHeight: 40, padding: 9, borderRadius: 12, backgroundColor: 'rgba(30,58,92,0.8)', borderColor: 'rgba(103,232,249,0.3)', borderWidth: 1, marginRight: 6 },
-  recentChipText: { fontSize: 14, fontWeight: '700', color: '#8FB8CC' },
   closeBtn: {
     position: 'absolute',
     top: 4,
