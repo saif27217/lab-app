@@ -22,6 +22,7 @@ import {
   badgeBorderColor,
   worstTatMinutes,
   tatBucket,
+  LAB_TEST_RECORDS,
   Test,
 } from '@/utils/lab-search';
 import { LAB_TESTS } from '@/utils/labTests';
@@ -97,22 +98,36 @@ export default function TestsScreen() {
   const [query, setQuery] = useState('');
   const [openKey, setOpenKey] = useState('');
   const [letterSel, setLetterSel] = useState('');
+  const [recents, setRecents] = useState<string[]>([]);
+  const [favNames, setFavNames] = useState<string[]>([]);
 
   const browsing = !query;
   const matches = query ? searchTests(query) : browseTests();
   const shown = query ? matches.slice(0, MAX_ROWS) : matches;
-  const openTest = openKey ? shown.find((t) => t.name === openKey) : null;
+  const openTest = openKey ? LAB_TEST_RECORDS.find((t) => t.name === openKey) : null;
 
   function onText(v: string) {
     setQuery(v);
-    setOpenKey('');
     setLetterSel('');
+    const trimmed = v.trim();
+    if (!trimmed) return;
+    // onChangeText fires per keystroke: drop any earlier recent that is a
+    // prefix of this value, so "z→zi→zin→zinc" leaves one entry.
+    setRecents([trimmed, ...recents.filter((r) => r !== trimmed && !trimmed.startsWith(r))].slice(0, 5));
+  }
+
+  function toggleFav(name: string) {
+    setFavNames(favNames.includes(name) ? favNames.filter((n) => n !== name) : [...favNames, name]);
   }
 
   const railLetters = browsing ? Array.from(new Set(matches.map((t) => letterFor(t)))) : [];
   const azTests = browsing && letterSel ? browseLetter(letterSel) : [];
+  const favTests = favNames.length ? browseTests().filter((t) => favNames.includes(t.name)) : [];
+  const azGroups = letterGroups()
+    .map((g) => ({ ...g, tests: g.tests.filter((t) => !favNames.includes(t.name)) }))
+    .filter((g) => g.tests.length);
   const groups = browsing
-    ? letterSel ? [{ letter: letterSel, tests: azTests }] : letterGroups()
+    ? letterSel ? [{ letter: letterSel, tests: azTests }] : (favTests.length ? [{ letter: '★', tests: favTests }] : []).concat(azGroups)
     : [{ letter: '', tests: shown }];
 
   return (
@@ -134,7 +149,7 @@ export default function TestsScreen() {
             ? `${matches.length} match${matches.length === 1 ? '' : 'es'}${matches.length > MAX_ROWS ? ` · showing first ${MAX_ROWS}, scroll for more` : ' · scroll for more'}`
             : letterSel
               ? `Browsing ${letterSel} · ${azTests.length} of ${matches.length}`
-              : `Full menu · ${matches.length} tests · ${matches.filter((t) => t.proc_type === 'Local').length} in-house · ${matches.filter((t) => t.proc_type === 'OutSource').length} outsourced`}
+              : `Full menu · ${matches.length} tests · ${matches.filter((t) => t.proc_type === 'Local').length} in-house · ${matches.filter((t) => t.proc_type === 'OutSource').length} outsourced${favNames.length ? ` · ${favNames.length} pinned` : ''}`}
         </Text>
 
         <ScrollView horizontal style={styles.railScroll} showsHorizontalScrollIndicator={false}>
@@ -151,7 +166,20 @@ export default function TestsScreen() {
                   <Text style={styles.railChipText}>{l}</Text>
                 </Pressable>
               ))
-            : <Text style={styles.railChipText}>{'search mode'}</Text>}
+            : recents.length
+              ? recents.map((r) => (
+                  <Pressable
+                    key={r}
+                    accessibilityLabel={`Search again for ${r}`}
+                    onPress={() => {
+                      setQuery(r);
+                    }}
+                    style={styles.railChip}
+                  >
+                    <Text style={styles.railChipText} numberOfLines={1}>{`\u21A6 ${r}`}</Text>
+                  </Pressable>
+                ))
+              : <Text style={styles.railChipText}>{'search mode'}</Text>}
         </ScrollView>
 
         <ScrollView
@@ -165,7 +193,7 @@ export default function TestsScreen() {
           ) : null}
           {groups.map((g) => (
             <View key={g.letter || 'all'} style={styles.groupWrap}>
-              {g.letter && !letterSel ? <Text style={styles.groupHeader}>{`\u{1F537} ${g.letter} · ${g.tests.length}`}</Text> : null}
+              {g.letter && !letterSel ? <Text style={styles.groupHeader}>{g.letter === '\u2605' ? `\u2B50 Pinned \u00B7 ${g.tests.length}` : `\u{1F537} ${g.letter} \u00B7 ${g.tests.length}`}</Text> : null}
               {g.tests.map((t) => (
                 <Pressable
                   key={t.code || t.name}
@@ -199,7 +227,10 @@ export default function TestsScreen() {
         {openTest ? (
           <View key="sheet" style={styles.cardSheet}>
             <ScrollView style={styles.cardScroll}>
-              <Text style={styles.cardTitle}>{openTest.name}</Text>
+              <Text style={styles.cardTitle}>{`${favNames.includes(openTest.name) ? '\u2B50 ' : ''}${openTest.name}`}</Text>
+              {favNames.includes(openTest.name) ? (
+                <Text style={styles.pinTag}>{'\u2B50 pinned \u2014 tap \u2605 to unpin'}</Text>
+              ) : null}
               <View style={styles.pillRow}>
                 <View style={[styles.pill, { backgroundColor: badgeBg(openTest), borderColor: badgeBorderColor(openTest) }]}>
                   <Text style={[styles.pillText, { color: badgeColor(openTest) }]}>{badgeFor(openTest)}</Text>
@@ -262,6 +293,16 @@ export default function TestsScreen() {
               style={styles.closeBtn}
             >
               <Text style={styles.closeText}>{'\u2715'}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityLabel={`Pin ${openTest.name} to the top of the list`}
+              accessibilityHint="Toggles the pinned state for this test"
+              onPress={() => {
+                toggleFav(openTest.name);
+              }}
+              style={styles.pinBtn}
+            >
+              <Text style={styles.pinText}>{'\u2B50'}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -350,4 +391,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   closeText: { fontSize: 20, fontWeight: '800', color: '#FF7B8C' },
+  pinBtn: {
+    position: 'absolute',
+    top: 4,
+    left: 4,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(20,40,60,0.9)',
+    borderColor: 'rgba(251,191,36,0.7)',
+    borderWidth: 1,
+  },
+  pinText: { fontSize: 19, fontWeight: '800', color: '#FBBF24' },
+  pinTag: { fontSize: 12, fontWeight: '800', color: '#FBBF24' },
 });
