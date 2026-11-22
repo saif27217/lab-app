@@ -11,9 +11,7 @@ import { useState } from 'react';
 import {
   searchTests,
   browseTests,
-  browseLetter,
   letterGroups,
-  letterFor,
   highlightSegments,
   badgeFor,
   vendorFor,
@@ -97,7 +95,6 @@ function secondaryLines(t: Test) {
 export default function TestsScreen() {
   const [query, setQuery] = useState('');
   const [openKey, setOpenKey] = useState('');
-  const [letterSel, setLetterSel] = useState('');
   const [recents, setRecents] = useState<string[]>([]);
   const [favNames, setFavNames] = useState<string[]>([]);
 
@@ -108,7 +105,6 @@ export default function TestsScreen() {
 
   function onText(v: string) {
     setQuery(v);
-    setLetterSel('');
     const trimmed = v.trim();
     if (!trimmed) return;
     // onChangeText fires per keystroke: drop any earlier recent that is a
@@ -120,14 +116,12 @@ export default function TestsScreen() {
     setFavNames(favNames.includes(name) ? favNames.filter((n) => n !== name) : [...favNames, name]);
   }
 
-  const railLetters = browsing ? Array.from(new Set(matches.map((t) => letterFor(t)))) : [];
-  const azTests = browsing && letterSel ? browseLetter(letterSel) : [];
   const favTests = favNames.length ? browseTests().filter((t) => favNames.includes(t.name)) : [];
   const azGroups = letterGroups()
     .map((g) => ({ ...g, tests: g.tests.filter((t) => !favNames.includes(t.name)) }))
     .filter((g) => g.tests.length);
   const groups = browsing
-    ? letterSel ? [{ letter: letterSel, tests: azTests }] : (favTests.length ? [{ letter: '★', tests: favTests }] : []).concat(azGroups)
+    ? (favTests.length ? [{ letter: '\u2605', tests: favTests }] : []).concat(azGroups)
     : [{ letter: '', tests: shown }];
 
   return (
@@ -147,53 +141,30 @@ export default function TestsScreen() {
         <Text style={styles.matchLine}>
           {query
             ? `${matches.length} match${matches.length === 1 ? '' : 'es'}${matches.length > MAX_ROWS ? ` · showing first ${MAX_ROWS}, scroll for more` : ' · scroll for more'}`
-            : letterSel
-              ? `Browsing ${letterSel} · ${azTests.length} of ${matches.length}`
-              : `Full menu · ${matches.length} tests · ${matches.filter((t) => t.proc_type === 'Local').length} in-house · ${matches.filter((t) => t.proc_type === 'OutSource').length} outsourced${favNames.length ? ` · ${favNames.length} pinned` : ''}`}
+            : `Full menu · ${matches.length} tests · ${matches.filter((t) => t.proc_type === 'Local').length} in-house · ${matches.filter((t) => t.proc_type === 'OutSource').length} outsourced${favNames.length ? ` · ${favNames.length} pinned` : ''}`}
         </Text>
 
-        <ScrollView horizontal style={styles.railScroll} showsHorizontalScrollIndicator={false}>
-          {browsing
-            ? railLetters.map((l) => (
-                <Pressable
-                  key={l}
-                  accessibilityLabel={`Browse tests starting with ${l}`}
-                  onPress={() => {
-                    setLetterSel(l);
-                  }}
-                  style={styles.railChip}
-                >
-                  <Text style={styles.railChipText}>{l}</Text>
-                </Pressable>
-              ))
-            : recents.length
-              ? recents.map((r) => (
-                  <Pressable
-                    key={r}
-                    accessibilityLabel={`Search again for ${r}`}
-                    onPress={() => {
-                      setQuery(r);
-                    }}
-                    style={styles.railChip}
-                  >
-                    <Text style={styles.railChipText} numberOfLines={1}>{`\u21A6 ${r}`}</Text>
-                  </Pressable>
-                ))
-              : <Text style={styles.railChipText}>{'search mode'}</Text>}
-        </ScrollView>
+        {recents.length && !browsing ? (
+          <ScrollView horizontal style={styles.railScroll} showsHorizontalScrollIndicator={false}>
+            {recents.map((r) => (
+              <Pressable
+                key={r}
+                accessibilityLabel={`Search again for ${r}`}
+                onPress={() => {
+                  setQuery(r);
+                }}
+                style={styles.recentChip}
+              >
+                <Text style={styles.recentChipText} numberOfLines={1}>{`\u21A6 ${r}`}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : null}
 
-        <ScrollView
-          style={styles.resultsScroll}
-          stickyHeaderIndices={letterSel ? [0] : []}
-        >
-          {letterSel ? (
-            <Text key="sticky" style={styles.azHeader}>
-              {`${letterSel} · ${azTests.length} test${azTests.length === 1 ? '' : 's'}`}
-            </Text>
-          ) : null}
+        <ScrollView style={styles.resultsScroll}>
           {groups.map((g) => (
             <View key={g.letter || 'all'} style={styles.groupWrap}>
-              {g.letter && !letterSel ? <Text style={styles.groupHeader}>{g.letter === '\u2605' ? `\u2B50 Pinned \u00B7 ${g.tests.length}` : `\u{1F537} ${g.letter} \u00B7 ${g.tests.length}`}</Text> : null}
+              {g.letter ? <Text style={styles.groupHeader}>{g.letter === '\u2605' ? `\u2B50 Pinned \u00B7 ${g.tests.length}` : `\u{1F537} ${g.letter} \u00B7 ${g.tests.length}`}</Text> : null}
               {g.tests.map((t) => (
                 <Pressable
                   key={t.code || t.name}
@@ -376,9 +347,8 @@ const styles = StyleSheet.create({
   noteBullet: { fontSize: 13, color: '#C9DCF0', lineHeight: 18, marginLeft: 4 },
   cardHint: { fontSize: 11, color: '#5F7A92' },
   railScroll: { flex: 0, height: 56, marginTop: 4, marginBottom: 4 },
-  railChip: { minWidth: 44, minHeight: 44, padding: 10, borderRadius: 12, backgroundColor: 'rgba(30,58,92,0.85)', borderColor: 'rgba(103,232,249,0.35)', borderWidth: 1, marginRight: 6 },
-  railChipText: { fontSize: 15, fontWeight: '800', color: '#4EE9F9' },
-  azHeader: { fontSize: 14, fontWeight: '900', color: '#4EE9F9', alignSelf: 'stretch', paddingVertical: 8, backgroundColor: 'rgba(7,13,26,0.96)' },
+  recentChip: { minWidth: 40, minHeight: 40, padding: 9, borderRadius: 12, backgroundColor: 'rgba(30,58,92,0.8)', borderColor: 'rgba(103,232,249,0.3)', borderWidth: 1, marginRight: 6 },
+  recentChipText: { fontSize: 14, fontWeight: '700', color: '#8FB8CC' },
   closeBtn: {
     position: 'absolute',
     top: 4,
