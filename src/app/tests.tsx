@@ -18,6 +18,8 @@ import {
   badgeColor,
   badgeBg,
   badgeBorderColor,
+  worstTatMinutes,
+  tatBucket,
   Test,
 } from '@/utils/lab-search';
 import { LAB_TESTS } from '@/utils/labTests';
@@ -53,10 +55,37 @@ function tatCells(t: Test) {
   ];
 }
 
-function noteLines(t: Test) {
+function tatIcon(t: Test): string {
+  const b = tatBucket(t);
+  return b === 'Fast' ? '⚡' : b === 'Moderate' ? '⏳' : '❗';
+}
+
+function tatLabel(t: Test): string {
+  const b = tatBucket(t);
+  return b === 'Fast' ? 'fast TAT' : b === 'Moderate' ? 'moderate TAT' : 'long TAT';
+}
+
+function tatColor(t: Test): string {
+  const b = tatBucket(t);
+  return b === 'Fast' ? '#4ADE80' : b === 'Moderate' ? '#FBBF24' : '#FF7B8C';
+}
+
+function tatBandText(t: Test): string {
+  const b = tatBucket(t);
+  const band = b === 'Fast' ? 'fast ≤8h' : b === 'Moderate' ? 'moderate ≤48h' : 'slow >48h';
+  return `${band} · worst ${fmtMin(worstTatMinutes(t))}`;
+}
+
+// Critical handling and interpretation are always visible; reference data trails.
+function criticalLines(t: Test) {
   const notes: { icon: string; label: string; value: string }[] = [];
-  if (t.interpretation) notes.push({ icon: '🧫', label: 'Interpretation / limitations', value: t.interpretation });
-  if (t.pre_analytical) notes.push({ icon: '🧇', label: 'Pre-analytical requirements', value: t.pre_analytical });
+  if (t.pre_analytical) notes.push({ icon: '⚠️', label: 'CRITICAL HANDLING', value: t.pre_analytical });
+  if (t.interpretation) notes.push({ icon: '🧫', label: 'INTERPRETATION / LIMITS', value: t.interpretation });
+  return notes;
+}
+
+function secondaryLines(t: Test) {
+  const notes: { icon: string; label: string; value: string }[] = [];
   if (t.ref_ranges) notes.push({ icon: '📐', label: 'Reference ranges', value: t.ref_ranges });
   if (t.refs) notes.push({ icon: '🔗', label: 'References / sources', value: t.refs });
   return notes;
@@ -117,7 +146,9 @@ export default function TestsScreen() {
                     <Text style={[styles.badge, { color: badgeColor(t) }]}>
                       {`  ${badgeFor(t)}${t.proc_type === 'OutSource' ? ` · ${vendorFor(t)}` : ''}`}
                     </Text>
+                    <Text style={[styles.badge, { color: tatColor(t) }]}>{` ${tatIcon(t)} ${tatLabel(t)}`}</Text>
                   </Text>
+                  <Text style={styles.tatBand}>{tatBandText(t)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -126,7 +157,7 @@ export default function TestsScreen() {
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            Catalog: {LAB_TESTS.length} tests · tap a row for details
+            Catalog: {LAB_TESTS.length} tests · tap a row for details · TAT {'⚡ ≤8h · ⏳ ≤48h · ❗ >48h'}
           </Text>
         </View>
 
@@ -162,19 +193,30 @@ export default function TestsScreen() {
                   </View>
                 ))}
               </View>
-              {noteLines(openTest).map((n, k) => {
-                const all = bulletsOf(n.value);
-                return [
-                  <Text key={`h${k}`} style={styles.noteLabel}>
+              <Text style={styles.tatBand}>{tatBandText(openTest)}</Text>
+              {criticalLines(openTest).map((n, k) => [
+                  <Text key={`h${k}`} style={styles.criticalLabel}>
                     {`${n.icon} ${n.label}`}
                   </Text>,
-                  ...all.map((b, j) => (
+                  ...bulletsOf(n.value).map((b, j) => (
                     <Text key={`b${k}-${j}`} style={styles.noteBullet}>
                       {`\u2022 ${b}`}
                     </Text>
                   )),
-                ];
-              })}
+                ])}
+              <Text style={styles.cardMore}>
+                {'\u2023 Detail below — scroll for reference ranges and sources'}
+              </Text>
+              {secondaryLines(openTest).map((n, k) => [
+                  <Text key={`h2-${k}`} style={styles.noteLabel}>
+                    {`${n.icon} ${n.label}`}
+                  </Text>,
+                  ...bulletsOf(n.value).map((b, j) => (
+                    <Text key={`b2-${k}-${j}`} style={styles.noteBullet}>
+                      {`\u2022 ${b}`}
+                    </Text>
+                  )),
+                ])}
               <Text style={styles.cardHint}>
                 Scroll the card to read · ✕ closes · tap another row to swap
               </Text>
@@ -252,6 +294,9 @@ const styles = StyleSheet.create({
   tatValue: { fontSize: 15, fontWeight: '800', color: '#67E8F9' },
   tatLabel: { fontSize: 10, color: '#8FB8CC' },
   noteLabel: { fontSize: 13, fontWeight: '800', color: '#8FB8CC' },
+  criticalLabel: { fontSize: 13, fontWeight: '900', color: '#FBBF24' },
+  cardMore: { fontSize: 12, fontWeight: '700', color: '#8FB8CC' },
+  tatBand: { fontSize: 11, color: '#8FB8CC' },
   noteBullet: { fontSize: 13, color: '#C9DCF0', lineHeight: 18, marginLeft: 4 },
   cardHint: { fontSize: 11, color: '#5F7A92' },
   closeBtn: {
