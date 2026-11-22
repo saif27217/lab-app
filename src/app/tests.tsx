@@ -11,7 +11,9 @@ import { useState } from 'react';
 import {
   searchTests,
   browseTests,
+  browseLetter,
   letterGroups,
+  letterFor,
   highlightSegments,
   badgeFor,
   vendorFor,
@@ -94,6 +96,7 @@ function secondaryLines(t: Test) {
 export default function TestsScreen() {
   const [query, setQuery] = useState('');
   const [openKey, setOpenKey] = useState('');
+  const [letterSel, setLetterSel] = useState('');
 
   const browsing = !query;
   const matches = query ? searchTests(query) : browseTests();
@@ -103,9 +106,14 @@ export default function TestsScreen() {
   function onText(v: string) {
     setQuery(v);
     setOpenKey('');
+    setLetterSel('');
   }
 
-  const groups = browsing ? letterGroups() : [{ letter: '', tests: shown }];
+  const railLetters = browsing ? Array.from(new Set(matches.map((t) => letterFor(t)))) : [];
+  const azTests = browsing && letterSel ? browseLetter(letterSel) : [];
+  const groups = browsing
+    ? letterSel ? [{ letter: letterSel, tests: azTests }] : letterGroups()
+    : [{ letter: '', tests: shown }];
 
   return (
     <LinearGradient style={styles.fill} colors={['#070D1A', '#10384C', '#070D1A']}>
@@ -124,13 +132,40 @@ export default function TestsScreen() {
         <Text style={styles.matchLine}>
           {query
             ? `${matches.length} match${matches.length === 1 ? '' : 'es'}${matches.length > MAX_ROWS ? ` · showing first ${MAX_ROWS}, scroll for more` : ' · scroll for more'}`
-            : `Full menu · ${matches.length} tests · ${matches.filter((t) => t.proc_type === 'Local').length} in-house · ${matches.filter((t) => t.proc_type === 'OutSource').length} outsourced`}
+            : letterSel
+              ? `Browsing ${letterSel} · ${azTests.length} of ${matches.length}`
+              : `Full menu · ${matches.length} tests · ${matches.filter((t) => t.proc_type === 'Local').length} in-house · ${matches.filter((t) => t.proc_type === 'OutSource').length} outsourced`}
         </Text>
 
-        <ScrollView style={styles.resultsScroll}>
+        <ScrollView horizontal style={styles.railScroll} showsHorizontalScrollIndicator={false}>
+          {browsing
+            ? railLetters.map((l) => (
+                <Pressable
+                  key={l}
+                  accessibilityLabel={`Browse tests starting with ${l}`}
+                  onPress={() => {
+                    setLetterSel(l);
+                  }}
+                  style={styles.railChip}
+                >
+                  <Text style={styles.railChipText}>{l}</Text>
+                </Pressable>
+              ))
+            : <Text style={styles.railChipText}>{'search mode'}</Text>}
+        </ScrollView>
+
+        <ScrollView
+          style={styles.resultsScroll}
+          stickyHeaderIndices={letterSel ? [0] : []}
+        >
+          {letterSel ? (
+            <Text key="sticky" style={styles.azHeader}>
+              {`${letterSel} · ${azTests.length} test${azTests.length === 1 ? '' : 's'}`}
+            </Text>
+          ) : null}
           {groups.map((g) => (
             <View key={g.letter || 'all'} style={styles.groupWrap}>
-              {g.letter ? <Text style={styles.groupHeader}>{`\u{1F537} ${g.letter} · ${g.tests.length}`}</Text> : null}
+              {g.letter && !letterSel ? <Text style={styles.groupHeader}>{`\u{1F537} ${g.letter} · ${g.tests.length}`}</Text> : null}
               {g.tests.map((t) => (
                 <Pressable
                   key={t.code || t.name}
@@ -299,6 +334,10 @@ const styles = StyleSheet.create({
   tatBand: { fontSize: 11, color: '#8FB8CC' },
   noteBullet: { fontSize: 13, color: '#C9DCF0', lineHeight: 18, marginLeft: 4 },
   cardHint: { fontSize: 11, color: '#5F7A92' },
+  railScroll: { flex: 0, height: 56, marginTop: 4, marginBottom: 4 },
+  railChip: { minWidth: 44, minHeight: 44, padding: 10, borderRadius: 12, backgroundColor: 'rgba(30,58,92,0.85)', borderColor: 'rgba(103,232,249,0.35)', borderWidth: 1, marginRight: 6 },
+  railChipText: { fontSize: 15, fontWeight: '800', color: '#4EE9F9' },
+  azHeader: { fontSize: 14, fontWeight: '900', color: '#4EE9F9', alignSelf: 'stretch', paddingVertical: 8, backgroundColor: 'rgba(7,13,26,0.96)' },
   closeBtn: {
     position: 'absolute',
     top: 4,
