@@ -185,9 +185,11 @@ export async function callGroqApi(
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: 'llama-3.1-70b-versatile',
+      model: 'openai/gpt-oss-20b',
       messages,
-      max_tokens: 350,
+      // reasoning model: ~230 tokens of hidden thinking count toward the budget —
+      // keep room for both reasoning and a real answer, or content comes back empty
+      max_tokens: 1000,
       temperature: 0.2,
     }),
   });
