@@ -1,12 +1,15 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet } from 'react-native';
+import { Image, Pressable, StyleSheet } from 'react-native';
 import { Text } from 'react-native';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
 
 import { LAB_TEST_RECORDS } from '@/utils/lab-search';
+import ChatSheet from '@/components/ChatSheet';
 
 export default function HomeScreen() {
+  const [chatOpen, setChatOpen] = useState(false);
   const total = LAB_TEST_RECORDS.length;
   const local = LAB_TEST_RECORDS.filter((t) => t.proc_type === 'Local').length;
   const outsourced = LAB_TEST_RECORDS.filter((t) => t.proc_type === 'OutSource').length;
@@ -64,6 +67,17 @@ export default function HomeScreen() {
           </Text>
         </View>
       </SafeAreaView>
+
+      <Pressable
+        onPress={() => setChatOpen(true)}
+        style={styles.fab}
+        accessibilityRole="button"
+        accessibilityLabel="Open the lab directory assistant"
+      >
+        <Image source={require('../../assets/icons/fab_chat.png')} style={styles.fabIcon} />
+      </Pressable>
+
+      <ChatSheet visible={chatOpen} onClose={() => setChatOpen(false)} />
     </LinearGradient>
   );
 }
@@ -97,4 +111,6 @@ const styles = StyleSheet.create({
   legendLine: { fontSize: 13, color: '#AFC8E8' },
   hint: { padding: 12, borderRadius: 14, backgroundColor: 'rgba(139,92,246,0.10)' },
   hintText: { fontSize: 13, color: '#C9B8FF' },
+  fab: { position: 'absolute', right: 16, bottom: 92, width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(7,13,26,0.92)', borderWidth: 1, borderColor: 'rgba(103,232,249,0.5)', alignItems: 'center', justifyContent: 'center', zIndex: 10 },
+  fabIcon: { width: 34, height: 34 },
 });

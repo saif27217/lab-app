@@ -43,3 +43,4 @@ example
 /android
 *.log
 dist_serve/
+.env

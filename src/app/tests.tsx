@@ -6,7 +6,8 @@ import { TextInput } from 'react-native';
 import { View } from 'react-native';
 import { Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 
 import {
   searchTests,
@@ -94,6 +95,13 @@ function secondaryLines(t: Test) {
 
 export default function TestsScreen() {
   const [query, setQuery] = useState('');
+  // Deep-link from the chat assistant: ?q=T8834 seeds the search query
+  const params = useLocalSearchParams();
+  useEffect(() => {
+    const q = typeof params.q === 'string' ? params.q : '';
+    if (q && q !== query) setQuery(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.q]);
   const [openKey, setOpenKey] = useState('');
   const [favNames, setFavNames] = useState<string[]>([]);
 

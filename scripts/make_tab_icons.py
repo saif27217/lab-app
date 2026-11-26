@@ -113,7 +113,20 @@ def stats():
     return img
 
 
+def chat():
+    img, d = new()
+    cx = W / 2
+    # rounded speech bubble (filled cyan) with a small tail pointing down-left
+    d.rounded_rectangle([int(34 * S), int(56 * S), int(222 * S), int(176 * S)],
+                        radius=int(38 * S), fill=INK)
+    d.polygon([(int(86 * S), int(170 * S)), (int(116 * S), int(208 * S)), (int(136 * S), int(168 * S))], fill=INK)
+    # three dark dots (typing / chat glyph) in the bubble
+    for i, dx in enumerate([-38, 0, 38]):
+        d.ellipse([cx + int(dx * S) - 9 * S, int(108 * S) - 9 * S, cx + int(dx * S) + 9 * S, int(108 * S) + 9 * S], fill=(7, 13, 26, 255))
+    return img
+
 save(house(), "tab_home.png")
 save(flask(), "tab_tests.png")
 save(stats(), "tab_stats.png")
+save(chat(), "fab_chat.png")
 print("done ->", out_dir)
