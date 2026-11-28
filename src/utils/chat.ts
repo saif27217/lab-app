@@ -38,7 +38,7 @@ const MAX_INTERP_WORDS = 180;
 const MAX_REF_RANGE_WORDS = 60;
 export const TOP_K = 3;
 const MAX_PROMPT_EXCHANGES = 3; // send only the last N exchanges to the model
-export const PERSIST_EXCHANGES = 5; // persist this many locally (AsyncStorage)
+export const PERSIST_EXCHANGES = 5; // keep this many exchanges in memory
 const MENU_LINE_CAP = 90; // words for the directory overview line (empty-selection case)
 
 export function capWords(text: string, maxWords: number): string {
