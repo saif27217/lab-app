@@ -128,3 +128,14 @@ test('summarizeTest sends the full record detail to the model (TAT breakdown + s
   }
   assert.ok(sys.includes('dept 2h 30m'), 'routine dept TAT present');
 });
+
+test('top match gets full interpretation; secondary matches are trimmed (rank-aware budgets)', () => {
+  const tests = selectTests('TAT for BDG level?');
+  assert.ok(tests.length >= 2, 'two matches expected');
+  const top = summarizeTest(tests[0], 300);
+  const second = summarizeTest(tests[1], 120);
+  assert.ok(top.split(/\s+/).length > second.split(/\s+/).length, 'top match carries more detail');
+  // HbA1c interpretation (~230 words) must not be cut off at the top match
+  const hb = summarizeTest(selectTests('how HbA1c is done')[0], 300);
+  assert.ok(!hb.includes('…\nPRE-ANALYTICAL'), 'top interpretation not truncated');
+});

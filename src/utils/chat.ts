@@ -34,10 +34,13 @@ const STOPWORDS = new Set([
   'require', 'requires', 'indicate', 'indication', 'use', 'used', 'uses',
 ]);
 
-const MAX_INTERP_WORDS = 180;
-const MAX_REF_RANGE_WORDS = 60;
-const MAX_PRE_WORDS = 90;
-const MAX_REFS_WORDS = 40;
+// Per-field word budgets. The top match (i=0) gets the full detail; secondary
+// matches get trimmed to keep the whole context token-efficient.
+const MAX_INTERP_WORDS = 300;   // top match — full interpretation
+const MAX_INTERP_TRIM = 120;    // secondary matches — trimmed interpretation
+const MAX_REF_RANGE_WORDS = 80; // ref ranges are structured, short anyway
+const MAX_PRE_WORDS = 120;      // procedure detail matters — keep full prep notes
+const MAX_REFS_WORDS = 50;
 export const TOP_K = 3;
 const MAX_PROMPT_EXCHANGES = 3; // send only the last N exchanges to the model
 export const PERSIST_EXCHANGES = 5; // keep this many exchanges in memory
@@ -74,7 +77,7 @@ function formatTatParts(vals: Array<[string, number | undefined]>): string {
   return vals.filter(([, v]) => (v ?? 0) > 0).map(([label, v]) => `${label} ${formatTatMinutes(v as number)}`).join(' · ');
 }
 
-export function summarizeTest(t: Test): string {
+export function summarizeTest(t: Test, maxInterpWords = MAX_INTERP_WORDS): string {
   const worst = worstTatMinutes(t);
   const bucket = tatBucket(t);
   const routineParts = formatTatParts([['SRA/SCA', t.sra_sca_tat], ['dept', t.dept_tat], ['approval', t.appr_tat]]);
@@ -89,7 +92,7 @@ export function summarizeTest(t: Test): string {
     statParts ? `TAT STAT: ${statParts}` : '',
     t.refs ? `SOURCES: ${capWords(t.refs, MAX_REFS_WORDS)}` : '',
     t.ref_ranges ? `REF RANGES: ${capWords(t.ref_ranges, MAX_REF_RANGE_WORDS)}` : '',
-    t.interpretation ? `INTERPRETATION: ${capWords(t.interpretation, MAX_INTERP_WORDS)}` : '',
+    t.interpretation ? `INTERPRETATION: ${capWords(t.interpretation, maxInterpWords)}` : '',
     t.pre_analytical ? `PRE-ANALYTICAL (how it is done): ${capWords(t.pre_analytical, MAX_PRE_WORDS)}` : '',
   ];
   return lines.filter(Boolean).join('\n');
@@ -145,7 +148,7 @@ export function selectTests(question: string, history?: ChatMessage[]): Test[] {
 }
 
 export function buildSystemMessage(tests: Test[]): string {
-  const context = tests.length > 0 ? tests.map(summarizeTest).join('\n\n---\n\n') : '(none — no relevant test was found in the directory for this question)';
+  const context = tests.length > 0 ? tests.map((t, i) => summarizeTest(t, i === 0 ? MAX_INTERP_WORDS : MAX_INTERP_TRIM)).join('\n\n---\n\n') : '(none — no relevant test was found in the directory for this question)';
   const overview = menuOverviewLine();
   return [
     'You are a clinical directory assistant for Vijaya Diagnostic Centre\'s lab test menu. Answer questions about the centre\'s tests using ONLY the TEST CONTEXT and directory overview below, which were retrieved for your question.',
@@ -199,9 +202,8 @@ export async function callGroqApi(
     body: JSON.stringify({
       model: 'openai/gpt-oss-20b',
       messages,
-      // reasoning model: ~230 tokens of hidden thinking count toward the budget —
-      // keep room for both reasoning and a real answer, or content comes back empty
-      max_tokens: 1000,
+      // reasoning model: hidden thinking counts toward the budget — keep room for a full answer
+      max_tokens: 1600,
       temperature: 0.2,
     }),
   });
