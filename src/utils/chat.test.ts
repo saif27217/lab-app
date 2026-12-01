@@ -118,3 +118,13 @@ test('summarizeTest includes pre-analytical (how it is done) — fixes "how HbA1
   assert.ok(sys.includes('PRE-ANALYTICAL (how it is done):'), 'procedure context present');
   assert.ok(sys.includes('EDTA whole blood'), 'HbA1c sample detail present');
 });
+
+test('summarizeTest sends the full record detail to the model (TAT breakdown + sources)', () => {
+  const tests = selectTests('how HbA1c is done');
+  assert.ok(tests.length > 0, 'HbA1c selected');
+  const sys = buildSystemMessage(tests);
+  for (const needle of ['TAT ROUTINE:', 'TAT STAT:', 'SOURCES:', 'REF RANGES:', 'PRE-ANALYTICAL (how it is done):']) {
+    assert.ok(sys.includes(needle), `prompt missing ${needle}`);
+  }
+  assert.ok(sys.includes('dept 2h 30m'), 'routine dept TAT present');
+});

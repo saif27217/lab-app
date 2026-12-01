@@ -37,6 +37,7 @@ const STOPWORDS = new Set([
 const MAX_INTERP_WORDS = 180;
 const MAX_REF_RANGE_WORDS = 60;
 const MAX_PRE_WORDS = 90;
+const MAX_REFS_WORDS = 40;
 export const TOP_K = 3;
 const MAX_PROMPT_EXCHANGES = 3; // send only the last N exchanges to the model
 export const PERSIST_EXCHANGES = 5; // keep this many exchanges in memory
@@ -69,15 +70,24 @@ export function vendorOf(t: Test): string {
   return '—';
 }
 
+function formatTatParts(vals: Array<[string, number | undefined]>): string {
+  return vals.filter(([, v]) => (v ?? 0) > 0).map(([label, v]) => `${label} ${formatTatMinutes(v as number)}`).join(' · ');
+}
+
 export function summarizeTest(t: Test): string {
   const worst = worstTatMinutes(t);
   const bucket = tatBucket(t);
+  const routineParts = formatTatParts([['SRA/SCA', t.sra_sca_tat], ['dept', t.dept_tat], ['approval', t.appr_tat]]);
+  const statParts = formatTatParts([['SRA/SCA', t.sra_sca_stat], ['dept', t.dept_stat], ['approval', t.appr_stat]]);
   const lines = [
     `CODE: ${t.code}`,
     `NAME: ${t.name}`,
     t.dept ? `DEPT: ${t.dept}` : '',
     `TYPE: ${t.proc_type === 'Local' ? 'In-house' : t.proc_type === 'OutSource' ? `Outsourced · ${vendorOf(t)}` : t.proc_type}${t.mode ? ` · ${t.mode}` : ''}`,
     worst > 0 ? `TAT: ${bucket} (worst case ${formatTatMinutes(worst)})` : `TAT: ${bucket} (not listed)`,
+    routineParts ? `TAT ROUTINE: ${routineParts}` : '',
+    statParts ? `TAT STAT: ${statParts}` : '',
+    t.refs ? `SOURCES: ${capWords(t.refs, MAX_REFS_WORDS)}` : '',
     t.ref_ranges ? `REF RANGES: ${capWords(t.ref_ranges, MAX_REF_RANGE_WORDS)}` : '',
     t.interpretation ? `INTERPRETATION: ${capWords(t.interpretation, MAX_INTERP_WORDS)}` : '',
     t.pre_analytical ? `PRE-ANALYTICAL (how it is done): ${capWords(t.pre_analytical, MAX_PRE_WORDS)}` : '',
