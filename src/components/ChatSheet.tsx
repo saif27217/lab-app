@@ -13,6 +13,8 @@ export interface ChatSheetProps {
   onClose: () => void;
 }
 
+const BISECTION_MINIMAL = true; // TEMP: ship minimal sheet; flip/remove after bisection
+
 const SUGGESTIONS = [
   'Who needs this test?',
   'TAT for BDG level?',
@@ -67,6 +69,18 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
   function openTest(code: string) {
     router.push(`/tests?q=${encodeURIComponent(code)}` as never);
     onClose();
+  }
+
+  // TEMP bisection: minimal sheet to test whether the crash is in the sheet's contents.
+  // Remove this branch once the bisection result is known.
+  if (BISECTION_MINIMAL) {
+    return (
+      <View style={styles.overlay}>
+        <View style={styles.sheet}>
+          <Text style={styles.title}>Sheet opened — minimal build</Text>
+        </View>
+      </View>
+    );
   }
 
   return (
