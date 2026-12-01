@@ -3,8 +3,8 @@
 // history persists locally via use-chat-history. Tapping a cited code deep-links
 // into the tests tab filtered to that test.
 import { useRouter } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { selectTests, buildGroqMessages, callGroqApi, extractCodes, stripMarkdown } from '@/utils/chat';
 import { useChatHistory } from '@/hooks/use-chat-history';
 
@@ -13,11 +13,28 @@ export interface ChatSheetProps {
   onClose: () => void;
 }
 
-const SUGGESTIONS = [
-  'Who needs this test?',
+// Suggestion pool — a fresh 3 are picked at the onset of each chat session.
+const SUGGESTION_POOL = [
+  'Who needs HbA1c?',
   'TAT for BDG level?',
   'Tests outsourced to METROPOLIS?',
+  'Who needs a CBC?',
+  'TAT for Creatinine clearance?',
+  'Tests outsourced to LAL Path lab?',
+  'Who needs TSH?',
+  'TAT for Fasting glucose?',
+  'Tests outsourced to other labs?',
+  'Who needs a KFT?',
 ];
+
+function pickSuggestions(count: number) {
+  const pool = [...SUGGESTION_POOL];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
 
 export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
   const router = useRouter();
@@ -26,6 +43,16 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
   const [pendingCodes, setPendingCodes] = useState<string[]>([]);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { messages, addMessage, clear } = useChatHistory();
+  // fresh suggestions every time the chatbox opens
+  const suggestions = useMemo(() => pickSuggestions(3), [visible]);
+  // keyboard-aware sheet height: never taller than the area above the keyboard
+  const { height: screenH } = useWindowDimensions();
+  const [kbHeight, setKbHeight] = useState(0);
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', (e) => setKbHeight(Math.round(e.endCoordinates?.height ?? 0)));
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKbHeight(0));
+    return () => { showSub.remove(); hideSub.remove(); };
+  }, []);
 
   // keep the conversation pinned to the newest content (bubble + chips)
   useEffect(() => {
@@ -76,10 +103,13 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
     setPendingCodes([]);
   }
 
+  const sheetHeight = Math.max(180, Math.min(screenH * 0.65, screenH - kbHeight));
+
   return (
     <View style={styles.overlay}>
       <Pressable style={styles.backdrop} onPress={onClose} />
-      <View style={styles.sheet} >
+      <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={0} style={styles.sheetWrap}>
+      <View style={[styles.sheet, { height: sheetHeight }]}>
         <View style={styles.header}>
           <Image source={require('../../assets/icons/fab_chat.png')} style={styles.headerIcon} />
           <View style={styles.headerText}>
@@ -99,7 +129,7 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
         {messages.length === 0 && !sending ? (
           <View style={styles.emptyState}>
             <Text style={styles.hint}>Ask about any test in the menu, e.g.:</Text>
-            {SUGGESTIONS.map((s) => (
+            {suggestions.map((s) => (
               <Pressable key={s} onPress={() => send(s)} style={styles.suggestChip}>
                 <Text style={styles.suggestChipText}>{s}</Text>
               </Pressable>
@@ -160,6 +190,7 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
           </Pressable>
         </View>
       </View>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -167,7 +198,8 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
 const styles = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 20 },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(4,10,20,0.55)' },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '65%', backgroundColor: '#0B1626', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: 'rgba(103,232,249,0.25)', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 8 },
+  sheetWrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  sheet: { backgroundColor: '#0B1626', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: 'rgba(103,232,249,0.25)', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 8 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headerIcon: { width: 30, height: 30 },
   headerText: { flex: 1, gap: 2 },
