@@ -77,18 +77,8 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
     return (
       <View style={styles.overlay}>
         <Pressable style={styles.backdrop} onPress={onClose} />
-        <View style={styles.sheet} accessibilityRole="dialog" accessibilityLabel="Lab directory assistant">
-          <View style={styles.header}>
-            <Image source={require('../../assets/icons/fab_chat.png')} style={styles.headerIcon} />
-            <View style={styles.headerText}>
-              <Text style={styles.title}>Lab directory assistant</Text>
-              <Text style={styles.subtitle}>Ask about any test — answers cite the menu records</Text>
-            </View>
-            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close chat" style={styles.closeBtn}>
-              <Text style={styles.closeGlyph}>✕</Text>
-            </Pressable>
-          </View>
-          <Text style={styles.hint}>Bisection: header only — chat content pending</Text>
+        <View style={styles.sheet}>
+          <Text style={styles.hint}>Bisection: backdrop only — chat content pending</Text>
         </View>
       </View>
     );
