@@ -9,6 +9,7 @@ import {
   buildGroqMessages,
   extractCodes,
   menuOverviewLine,
+  stripMarkdown,
 } from './chat.ts';
 import type { ChatMessage } from './chat.ts';
 import { LAB_TEST_RECORDS } from './lab-search.ts';
@@ -100,4 +101,12 @@ test('menuOverviewLine names the total and partner labs', () => {
   const line = menuOverviewLine();
   assert.ok(/518 tests/.test(line));
   assert.ok(/METROPOLIS|LAL Path|AGILUS/i.test(line));
+});
+
+test('stripMarkdown removes AI-looking markdown from assistant answers', () => {
+  assert.equal(stripMarkdown('**Bold** and *italic* here'), 'Bold and italic here');
+  assert.equal(stripMarkdown('## Section\n- first item\n- second item'), 'Section\nfirst item\nsecond item');
+  assert.equal(stripMarkdown('Use `creatinine` now — it is a CBC-diff related panel.'), 'Use creatinine now — it is a CBC-diff related panel.');
+  assert.equal(stripMarkdown('```json\n{"a":1}\n```'), '');
+  assert.equal(stripMarkdown('Plain text stays plain, keep-hyphens intact.'), 'Plain text stays plain, keep-hyphens intact.');
 });

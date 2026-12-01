@@ -1,22 +1,32 @@
-# lab-app — bare-bones Expo (SDK 58) React Native starter
+# lab-app — Vijaya Diagnostic Lab (Expo, SDK 58)
 
-Minimal multi-screen Expo app used as a from-scratch reference scaffold
-(built and run on a headless Linux box, tested in Expo Go on Android).
+React Native + Expo app for the lab menu: home stats, tests browser/search, and
+a client-side chat assistant (bottom sheet + FAB) that answers questions from the
+bundled 518-test directory and cites test codes for deep-linking.
 
 ## Layout
 
 ```
 src/
-  app/
-    _layout.tsx        ThemeProvider (light/dark) + StatusBar
-    index.tsx          /        home screen, links to /stats
-    stats.tsx          /stats   second routed screen
-  hooks/
-    use-stopwatch.ts   RN-style custom hook (seconds since render)
-  utils/
-    format.ts          pure logic (formatReading) — unit-testable
-    format.test.ts     node:test suite
+  app/            expo-router routes (home, tests, stats) + _layout
+  components/     ChatSheet.tsx — bottom sheet with chat bubble FAB on home
+  hooks/          use-chat-history.ts — in-memory chat history (no AsyncStorage)
+  utils/          lab-search.ts, labTests.ts, chat.ts — selection, prompts, Groq call
 ```
+
+## Chat assistant
+
+- Fully client-side: token-scored selection over the bundled directory (top 3),
+  compact prompt assembly, direct Groq API call — no backend.
+- History is in-memory only (last 5 exchanges, no AsyncStorage) — deliberately
+  avoids any native module so the app keeps working in Expo Go via OTA updates.
+- Answers are rendered as plain text: `stripMarkdown()` removes AI-looking
+  markdown (**bold**, headers, bullets, inline code) before display.
+- The assistant requires `EXPO_PUBLIC_GROQ_API_KEY` at build/update time
+  (Expo environment `production` or `development`); without it the sheet still
+  opens and replies with an honest "not configured" message.
+- `accessibilityRole="dialog"` on the sheet View crashes the app on Android —
+  do not add it back (diagnosed via bisection, see git log).
 
 ## Run
 

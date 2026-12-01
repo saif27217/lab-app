@@ -5,7 +5,7 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { selectTests, buildGroqMessages, callGroqApi, extractCodes } from '@/utils/chat';
+import { selectTests, buildGroqMessages, callGroqApi, extractCodes, stripMarkdown } from '@/utils/chat';
 import { useChatHistory } from '@/hooks/use-chat-history';
 
 export interface ChatSheetProps {
@@ -99,7 +99,7 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
             {messages.map((m, i) => (
               <View key={i} style={[styles.bubbleRow, m.role === 'user' ? styles.rowRight : styles.rowLeft]}>
                 <View style={[styles.bubble, m.role === 'user' ? styles.bubbleUser : styles.bubbleAssistant]}>
-                  <Text style={[styles.bubbleText, m.role === 'user' ? styles.textUser : styles.textAssistant]}>{m.content}</Text>
+                  <Text style={[styles.bubbleText, m.role === 'user' ? styles.textUser : styles.textAssistant]}>{m.role === 'assistant' ? stripMarkdown(m.content) : m.content}</Text>
                   {(m.codes ?? []).length > 0 && (
                     <View style={styles.codeChips}>
                       {(m.codes ?? []).map((code) => (
