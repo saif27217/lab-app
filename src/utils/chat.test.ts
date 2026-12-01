@@ -110,3 +110,11 @@ test('stripMarkdown removes AI-looking markdown from assistant answers', () => {
   assert.equal(stripMarkdown('```json\n{"a":1}\n```'), '');
   assert.equal(stripMarkdown('Plain text stays plain, keep-hyphens intact.'), 'Plain text stays plain, keep-hyphens intact.');
 });
+
+test('summarizeTest includes pre-analytical (how it is done) — fixes "how HbA1c is done"', () => {
+  const tests = selectTests('how HbA1c is done');
+  assert.ok(tests.length > 0, 'HbA1c selected');
+  const sys = buildSystemMessage(tests);
+  assert.ok(sys.includes('PRE-ANALYTICAL (how it is done):'), 'procedure context present');
+  assert.ok(sys.includes('EDTA whole blood'), 'HbA1c sample detail present');
+});

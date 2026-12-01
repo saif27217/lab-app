@@ -36,6 +36,7 @@ const STOPWORDS = new Set([
 
 const MAX_INTERP_WORDS = 180;
 const MAX_REF_RANGE_WORDS = 60;
+const MAX_PRE_WORDS = 90;
 export const TOP_K = 3;
 const MAX_PROMPT_EXCHANGES = 3; // send only the last N exchanges to the model
 export const PERSIST_EXCHANGES = 5; // keep this many exchanges in memory
@@ -79,6 +80,7 @@ export function summarizeTest(t: Test): string {
     worst > 0 ? `TAT: ${bucket} (worst case ${formatTatMinutes(worst)})` : `TAT: ${bucket} (not listed)`,
     t.ref_ranges ? `REF RANGES: ${capWords(t.ref_ranges, MAX_REF_RANGE_WORDS)}` : '',
     t.interpretation ? `INTERPRETATION: ${capWords(t.interpretation, MAX_INTERP_WORDS)}` : '',
+    t.pre_analytical ? `PRE-ANALYTICAL (how it is done): ${capWords(t.pre_analytical, MAX_PRE_WORDS)}` : '',
   ];
   return lines.filter(Boolean).join('\n');
 }
