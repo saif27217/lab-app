@@ -25,7 +25,7 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
   const [sending, setSending] = useState(false);
   const [pendingCodes, setPendingCodes] = useState<string[]>([]);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const { messages, addMessage } = useChatHistory();
+  const { messages, addMessage, clear } = useChatHistory();
 
   // keep the conversation pinned to the newest content (bubble + chips)
   useEffect(() => {
@@ -69,6 +69,13 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
     onClose();
   }
 
+  function handleClear() {
+    if (sending) return; // avoid a late response landing after the clear
+    clear();
+    setInput('');
+    setPendingCodes([]);
+  }
+
   return (
     <View style={styles.overlay}>
       <Pressable style={styles.backdrop} onPress={onClose} />
@@ -79,6 +86,11 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
             <Text style={styles.title}>Lab directory assistant</Text>
             <Text style={styles.subtitle}>Ask about any test — answers cite the menu records</Text>
           </View>
+          {messages.length > 0 && (
+            <Pressable onPress={handleClear} hitSlop={8} accessibilityLabel="Clear chat" style={styles.clearBtn}>
+              <Text style={styles.clearGlyph}>Clear</Text>
+            </Pressable>
+          )}
           <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Close chat" style={styles.closeBtn}>
             <Text style={styles.closeGlyph}>✕</Text>
           </Pressable>
@@ -163,6 +175,8 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 11, color: '#8FB8CC' },
   closeBtn: { padding: 6 },
   closeGlyph: { fontSize: 18, color: '#8FB8CC' },
+  clearBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(248,113,113,0.10)', borderWidth: 1, borderColor: 'rgba(248,113,113,0.30)' },
+  clearGlyph: { fontSize: 11, color: '#FCA5A5', fontWeight: '700' },
   emptyState: { flex: 1, justifyContent: 'center', gap: 10 },
   hint: { fontSize: 13, color: '#8FB8CC' },
   suggestChip: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, backgroundColor: 'rgba(103,232,249,0.10)', borderWidth: 1, borderColor: 'rgba(103,232,249,0.35)' },
