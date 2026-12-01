@@ -77,8 +77,8 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
     return (
       <View style={styles.overlay}>
         <Pressable style={styles.backdrop} onPress={onClose} />
-        <View style={styles.sheet}>
-          <Text style={styles.hint}>Bisection: backdrop only — chat content pending</Text>
+        <View style={styles.sheet} accessibilityRole="dialog" accessibilityLabel="Lab directory assistant">
+          <Text style={styles.hint}>Bisection: accessibility props only — chat content pending</Text>
         </View>
       </View>
     );
