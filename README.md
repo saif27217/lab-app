@@ -17,7 +17,7 @@ src/
 ## Chat assistant
 
 - Fully client-side: token-scored selection over the bundled directory (top 3),
-  compact prompt assembly, direct Groq API call — no backend.
+  rank-aware prompt assembly, direct Groq API call — no backend.
 - History is in-memory only (last 5 exchanges, no AsyncStorage) — deliberately
   avoids any native module so the app keeps working in Expo Go via OTA updates.
 - Answers are rendered as plain text: `stripMarkdown()` removes AI-looking
@@ -27,6 +27,23 @@ src/
   opens and replies with an honest "not configured" message.
 - `accessibilityRole="dialog"` on the sheet View crashes the app on Android —
   do not add it back (diagnosed via bisection, see git log).
+- `KeyboardAvoidingView` (padding mode) + px sheet height computed from
+  `useWindowDimensions` keep the input row above the keyboard — never use a
+  percentage-height absolute sheet with bottom:0.
+- Suggestion chips rotate (3 fresh picks from a pool) on every sheet open.
+- Clear button wipes in-memory history + resets input/pending chips (disabled
+  mid-send).
+
+## Model context — what the assistant actually receives
+
+Every selected test (top match first) gets a full record block in the system prompt:
+code, name, dept, type/mode + vendor, TAT bucket + worst case, routine and STAT
+TAT breakdowns (SRA/SCA · dept · approval), sources, ref ranges, interpretation,
+and pre-analytical procedure/prep notes. The top match gets full detail (300-word
+interpretation cap); secondary matches are trimmed (120 words) to keep the prompt
+token-efficient. Interpretation is not hard-capped — long records (e.g. HbA1c)
+arrive complete at rank 0. Answer token budget: `max_tokens` 1600 (reasoning model).
+Only the last 3 exchanges of history are sent alongside the question.
 
 ## Run
 
