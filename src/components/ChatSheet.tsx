@@ -13,8 +13,6 @@ export interface ChatSheetProps {
   onClose: () => void;
 }
 
-const BISECTION_MINIMAL = true; // TEMP: ship minimal sheet; flip/remove after bisection
-
 const SUGGESTIONS = [
   'Who needs this test?',
   'TAT for BDG level?',
@@ -71,23 +69,10 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
     onClose();
   }
 
-  // TEMP bisection: minimal sheet to test whether the crash is in the sheet's contents.
-  // Remove this branch once the bisection result is known.
-  if (BISECTION_MINIMAL) {
-    return (
-      <View style={styles.overlay}>
-        <Pressable style={styles.backdrop} onPress={onClose} />
-        <View style={styles.sheet} accessibilityRole="dialog" accessibilityLabel="Lab directory assistant">
-          <Text style={styles.hint}>Bisection: accessibility props only — chat content pending</Text>
-        </View>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.overlay}>
       <Pressable style={styles.backdrop} onPress={onClose} />
-      <View style={styles.sheet} accessibilityRole="dialog" accessibilityLabel="Lab directory assistant">
+      <View style={styles.sheet} >
         <View style={styles.header}>
           <Image source={require('../../assets/icons/fab_chat.png')} style={styles.headerIcon} />
           <View style={styles.headerText}>
