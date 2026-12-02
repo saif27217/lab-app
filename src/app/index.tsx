@@ -71,7 +71,7 @@ export default function HomeScreen() {
 
       <Pressable
         onPress={() => setChatOpen(true)}
-        style={styles.fab}
+        style={({ pressed }) => [styles.fab, { transform: [{ scale: pressed ? 0.9 : 1 }], opacity: pressed ? 0.85 : 1 }]}
         accessibilityRole="button"
         accessibilityLabel="Open the lab directory assistant"
       >
