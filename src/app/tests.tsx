@@ -159,7 +159,7 @@ export default function TestsScreen() {
                   onPress={() => {
                     setOpenKey(t.name);
                   }}
-                  style={styles.pressRow}
+                  style={({ pressed }) => [styles.pressRow, { opacity: pressed ? 0.65 : 1 }]}
                 >
                   <Text style={styles.row}>
                     {rowSegments(t, query)}
@@ -247,7 +247,7 @@ export default function TestsScreen() {
             <Pressable
               accessibilityLabel="Close details card"
               onPress={() => setOpenKey('')}
-              style={styles.closeBtn}
+              style={({ pressed }) => [styles.closeBtn, { transform: [{ scale: pressed ? 0.85 : 1 }] }]}
             >
               <Text style={styles.closeText}>{'\u2715'}</Text>
             </Pressable>
@@ -257,7 +257,7 @@ export default function TestsScreen() {
               onPress={() => {
                 toggleFav(openTest.name);
               }}
-              style={styles.pinBtn}
+              style={({ pressed }) => [styles.pinBtn, { transform: [{ scale: pressed ? 0.85 : 1 }] }]}
             >
               <Text style={styles.pinText}>{'\u2B50'}</Text>
             </Pressable>

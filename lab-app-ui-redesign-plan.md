@@ -1,6 +1,6 @@
 # lab-app UI Redesign Plan
 
-Status: Phases 1–4 shipped (tokens + cards + sheet polish + home press feedback) · next: Phase 5 · Created from a sexy-expo skill review
+Status: All phases shipped (tokens + cards + sheet polish + home/tests press feedback) · Created from a sexy-expo skill review
 Scope: visual polish only — no behavior changes (no new screens, routes or logic).
 
 ## Context — what the app is today
