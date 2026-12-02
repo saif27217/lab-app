@@ -69,3 +69,10 @@ export const FILLS = {
 } as const;
 
 export const RADIUS = { card: 20, sheet: 24, chip: 999 } as const;
+
+export const SHADOWS = {
+  // card recipe: dual-platform (elevation for Android, shadow props for iOS)
+  card: { elevation: 4, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 6 } as const,
+  // FAB glow: accent-tinted soft shadow (cyan ring on the dark bg)
+  fab: { elevation: 8, shadowColor: COLORS.accent, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.45, shadowRadius: 10 } as const,
+} as const;

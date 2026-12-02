@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LAB_TEST_RECORDS } from '@/utils/lab-search';
-import { COLORS, FILLS } from '@/constants/theme';
+import { COLORS, FILLS, SHADOWS } from '@/constants/theme';
 
 export default function StatsScreen() {
   const total = LAB_TEST_RECORDS.length;
@@ -57,6 +57,7 @@ const styles = StyleSheet.create({
     backgroundColor: FILLS.glassCard,
     borderColor: FILLS.glassCardBorder,
     borderWidth: 1,
+    ...SHADOWS.card,
   },
   big: { fontSize: 30, fontWeight: '800', color: COLORS.accent },
   label: { fontSize: 13, color: COLORS.textMuted2 },

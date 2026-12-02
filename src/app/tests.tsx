@@ -25,7 +25,7 @@ import {
   Test,
 } from '@/utils/lab-search';
 import { LAB_TESTS } from '@/utils/labTests';
-import { COLORS, FILLS } from '@/constants/theme';
+import { COLORS, FILLS, SHADOWS } from '@/constants/theme';
 
 const MAX_ROWS = 60;
 
@@ -302,6 +302,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.elevatedSurface,
     borderColor: FILLS.sheetCardBorder,
     borderWidth: 1,
+    ...SHADOWS.card,
     padding: 14,
     gap: 8,
   },

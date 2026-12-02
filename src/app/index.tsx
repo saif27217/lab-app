@@ -7,7 +7,7 @@ import { useState } from 'react';
 
 import { LAB_TEST_RECORDS } from '@/utils/lab-search';
 import ChatSheet from '@/components/ChatSheet';
-import { COLORS, FILLS } from '@/constants/theme';
+import { COLORS, FILLS, SHADOWS } from '@/constants/theme';
 
 export default function HomeScreen() {
   const [chatOpen, setChatOpen] = useState(false);
@@ -98,6 +98,7 @@ const styles = StyleSheet.create({
     backgroundColor: FILLS.searchBoxFill,
     borderColor: FILLS.chipBorder,
     borderWidth: 1,
+    ...SHADOWS.card,
   },
   big: { fontSize: 26, fontWeight: '800', color: COLORS.accent },
   label: { fontSize: 12, color: COLORS.textMuted2 },
@@ -110,8 +111,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   legendLine: { fontSize: 13, color: COLORS.legendLine },
-  hint: { padding: 12, borderRadius: 14, backgroundColor: FILLS.hintFill },
+  hint: { padding: 12, borderRadius: 14, backgroundColor: FILLS.hintFill, ...SHADOWS.card },
   hintText: { fontSize: 13, color: COLORS.violet },
-  fab: { position: 'absolute', right: 16, bottom: 92, width: 54, height: 54, borderRadius: 27, backgroundColor: FILLS.fabGlow, borderWidth: 1, borderColor: FILLS.vendorPillBorder, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
+  fab: { position: 'absolute', right: 16, bottom: 92, width: 54, height: 54, borderRadius: 27, backgroundColor: FILLS.fabGlow, borderWidth: 1, borderColor: FILLS.vendorPillBorder, alignItems: 'center', justifyContent: 'center', zIndex: 10, ...SHADOWS.fab },
   fabIcon: { width: 34, height: 34 },
 });
