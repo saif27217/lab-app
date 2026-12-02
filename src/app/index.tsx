@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { LAB_TEST_RECORDS } from '@/utils/lab-search';
 import ChatSheet from '@/components/ChatSheet';
+import { COLORS, FILLS } from '@/constants/theme';
 
 export default function HomeScreen() {
   const [chatOpen, setChatOpen] = useState(false);
@@ -25,7 +26,7 @@ export default function HomeScreen() {
   const routine = LAB_TEST_RECORDS.filter((t) => t.mode === 'Routine').length;
 
   return (
-    <LinearGradient style={styles.fill} colors={['#070D1A', '#10384C', '#070D1A']}>
+    <LinearGradient style={styles.fill} colors={[COLORS.background, COLORS.backgroundMid, COLORS.background]}>
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
           <Text style={styles.title}>
@@ -83,34 +84,34 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: '#070D1A' },
-  container: { flex: 1, padding: 20, gap: 14, backgroundColor: '#070D1A' },
+  fill: { flex: 1, backgroundColor: COLORS.background },
+  container: { flex: 1, padding: 20, gap: 14, backgroundColor: COLORS.background },
   header: { gap: 6 },
-  title: { fontSize: 28, fontWeight: '700', color: '#E8F4FF' },
-  subtitle: { fontSize: 14, color: '#8FB8CC' },
+  title: { fontSize: 28, fontWeight: '700', color: COLORS.text },
+  subtitle: { fontSize: 14, color: COLORS.textSubtext },
   splitRow: { flexDirection: 'row', gap: 10 },
   statCard: {
     flex: 1,
     padding: 14,
     gap: 4,
     borderRadius: 18,
-    backgroundColor: 'rgba(103,232,249,0.07)',
-    borderColor: 'rgba(103,232,249,0.35)',
+    backgroundColor: FILLS.searchBoxFill,
+    borderColor: FILLS.chipBorder,
     borderWidth: 1,
   },
-  big: { fontSize: 26, fontWeight: '800', color: '#67E8F9' },
-  label: { fontSize: 12, color: '#9FB8D4' },
+  big: { fontSize: 26, fontWeight: '800', color: COLORS.accent },
+  label: { fontSize: 12, color: COLORS.textMuted2 },
   legend: {
     padding: 14,
     gap: 6,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: FILLS.legendFill,
+    borderColor: FILLS.legendBorder,
     borderWidth: 1,
   },
-  legendLine: { fontSize: 13, color: '#AFC8E8' },
-  hint: { padding: 12, borderRadius: 14, backgroundColor: 'rgba(139,92,246,0.10)' },
-  hintText: { fontSize: 13, color: '#C9B8FF' },
-  fab: { position: 'absolute', right: 16, bottom: 92, width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(7,13,26,0.92)', borderWidth: 1, borderColor: 'rgba(103,232,249,0.5)', alignItems: 'center', justifyContent: 'center', zIndex: 10 },
+  legendLine: { fontSize: 13, color: COLORS.legendLine },
+  hint: { padding: 12, borderRadius: 14, backgroundColor: FILLS.hintFill },
+  hintText: { fontSize: 13, color: COLORS.violet },
+  fab: { position: 'absolute', right: 16, bottom: 92, width: 54, height: 54, borderRadius: 27, backgroundColor: FILLS.fabGlow, borderWidth: 1, borderColor: FILLS.vendorPillBorder, alignItems: 'center', justifyContent: 'center', zIndex: 10 },
   fabIcon: { width: 34, height: 34 },
 });

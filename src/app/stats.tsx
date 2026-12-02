@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LAB_TEST_RECORDS } from '@/utils/lab-search';
+import { COLORS, FILLS } from '@/constants/theme';
 
 export default function StatsScreen() {
   const total = LAB_TEST_RECORDS.length;
@@ -16,7 +17,7 @@ export default function StatsScreen() {
   const withInterp = LAB_TEST_RECORDS.filter((t) => t.interpretation).length;
 
   return (
-    <LinearGradient style={styles.fill} colors={['#070D1A', '#10384C', '#070D1A']}>
+    <LinearGradient style={styles.fill} colors={[COLORS.background, COLORS.backgroundMid, COLORS.background]}>
       <SafeAreaView style={styles.container}>
         <Text style={styles.title}>{"\u{1F4CA} Catalog stats"}</Text>
         <View style={styles.card}>
@@ -45,20 +46,20 @@ export default function StatsScreen() {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: '#070D1A' },
-  container: { flex: 1, padding: 16, gap: 12, backgroundColor: '#070D1A' },
-  title: { fontSize: 24, fontWeight: '700', color: '#E8F4FF' },
+  fill: { flex: 1, backgroundColor: COLORS.background },
+  container: { flex: 1, padding: 16, gap: 12, backgroundColor: COLORS.background },
+  title: { fontSize: 24, fontWeight: '700', color: COLORS.text },
   card: {
     flex: 1,
     padding: 16,
     gap: 4,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: FILLS.glassCard,
+    borderColor: FILLS.glassCardBorder,
     borderWidth: 1,
   },
-  big: { fontSize: 30, fontWeight: '800', color: '#67E8F9' },
-  label: { fontSize: 13, color: '#9FB8D4' },
+  big: { fontSize: 30, fontWeight: '800', color: COLORS.accent },
+  label: { fontSize: 13, color: COLORS.textMuted2 },
   footer: { padding: 10, borderRadius: 12 },
-  footerText: { fontSize: 12, color: '#5F7A92' },
+  footerText: { fontSize: 12, color: COLORS.textFaint },
 });

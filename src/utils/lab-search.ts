@@ -1,4 +1,5 @@
 import { LAB_TESTS, LAB_TEST_RECORDS as RAW_TESTS } from './labTests.ts';
+import { COLORS, FILLS } from '../constants/theme.ts';
 
 // Typed catalogue loaded from the JSON emitted by scripts/extract_test_menu.py.
 // Kept as data so the searchable name list (LAB_TESTS) and the rich records stay in sync.
@@ -33,15 +34,15 @@ export function badgeFor(t: Test): string {
 }
 
 export function badgeColor(t: Test): string {
-  return t.proc_type === 'Local' ? '#F43F5E' : '#4EE9F9';
+  return t.proc_type === 'Local' ? COLORS.badgeLocal : COLORS.badgeOutsourced;
 }
 
 export function badgeBg(t: Test): string {
-  return t.proc_type === 'Local' ? 'rgba(244,63,94,0.16)' : 'rgba(78,233,249,0.12)';
+  return t.proc_type === 'Local' ? FILLS.badgeLocalFill : FILLS.badgeOutsourcedFill;
 }
 
 export function badgeBorderColor(t: Test): string {
-  return t.proc_type === 'Local' ? 'rgba(244,63,94,0.6)' : 'rgba(78,233,249,0.6)';
+  return t.proc_type === 'Local' ? FILLS.badgeLocalBorder : FILLS.badgeOutsourcedBorder;
 }
 
 // Vendor pill (restored from f10ef3c: the pre-redesign UI shows "Vendor · …").

@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { selectTests, buildGroqMessages, callGroqApi, extractCodes, stripMarkdown } from '@/utils/chat';
 import { useChatHistory } from '@/hooks/use-chat-history';
+import { COLORS, FILLS } from '@/constants/theme';
 
 export interface ChatSheetProps {
   visible: boolean;
@@ -178,7 +179,7 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
             value={input}
             onChangeText={setInput}
             placeholder="Ask about a test — e.g. T8834, creatinine…"
-            placeholderTextColor="#64748B"
+            placeholderTextColor={COLORS.slateDim}
             style={styles.input}
             multiline={false}
             autoCorrect={false}
@@ -197,43 +198,43 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
 
 const styles = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 20 },
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(4,10,20,0.55)' },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: FILLS.backdrop },
   sheetWrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  sheet: { backgroundColor: '#0B1626', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: 'rgba(103,232,249,0.25)', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 8 },
+  sheet: { backgroundColor: COLORS.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: FILLS.cyanSoft, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 8 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headerIcon: { width: 30, height: 30 },
   headerText: { flex: 1, gap: 2 },
-  title: { fontSize: 16, fontWeight: '800', color: '#E8F4FF' },
-  subtitle: { fontSize: 11, color: '#8FB8CC' },
+  title: { fontSize: 16, fontWeight: '800', color: COLORS.text },
+  subtitle: { fontSize: 11, color: COLORS.textSubtext },
   closeBtn: { padding: 6 },
-  closeGlyph: { fontSize: 18, color: '#8FB8CC' },
-  clearBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(248,113,113,0.10)', borderWidth: 1, borderColor: 'rgba(248,113,113,0.30)' },
-  clearGlyph: { fontSize: 11, color: '#FCA5A5', fontWeight: '700' },
+  closeGlyph: { fontSize: 18, color: COLORS.textSubtext },
+  clearBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: FILLS.clearFill, borderWidth: 1, borderColor: FILLS.clearBorder },
+  clearGlyph: { fontSize: 11, color: COLORS.clearText, fontWeight: '700' },
   emptyState: { flex: 1, justifyContent: 'center', gap: 10 },
-  hint: { fontSize: 13, color: '#8FB8CC' },
-  suggestChip: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, backgroundColor: 'rgba(103,232,249,0.10)', borderWidth: 1, borderColor: 'rgba(103,232,249,0.35)' },
-  suggestChipText: { fontSize: 13, color: '#67E8F9', fontWeight: '700' },
-  emptyFootnote: { marginTop: 6, fontSize: 11, color: '#64748B' },
+  hint: { fontSize: 13, color: COLORS.textSubtext },
+  suggestChip: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, backgroundColor: FILLS.chipFill, borderWidth: 1, borderColor: FILLS.chipBorder },
+  suggestChipText: { fontSize: 13, color: COLORS.accent, fontWeight: '700' },
+  emptyFootnote: { marginTop: 6, fontSize: 11, color: COLORS.slateDim },
   messages: { flex: 1 },
   messagesContent: { gap: 8, paddingVertical: 4 },
   bubbleRow: { flexDirection: 'row', marginVertical: 2 },
   rowLeft: { justifyContent: 'flex-start' },
   rowRight: { justifyContent: 'flex-end' },
   bubble: { maxWidth: '88%', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, gap: 6 },
-  bubbleUser: { backgroundColor: 'rgba(103,232,249,0.16)', borderWidth: 1, borderColor: 'rgba(103,232,249,0.4)' },
-  bubbleAssistant: { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  bubbleError: { backgroundColor: 'rgba(244,63,94,0.10)', borderWidth: 1, borderColor: 'rgba(244,63,94,0.4)' },
+  bubbleUser: { backgroundColor: FILLS.bubbleUserFill, borderWidth: 1, borderColor: FILLS.bubbleUserBorder },
+  bubbleAssistant: { backgroundColor: FILLS.glassCard, borderWidth: 1, borderColor: FILLS.assistantBubbleBorder },
+  bubbleError: { backgroundColor: FILLS.bubbleErrorFill, borderWidth: 1, borderColor: FILLS.bubbleErrorBorder },
   bubbleText: { fontSize: 14, lineHeight: 20 },
-  textUser: { color: '#CFFAFE' },
-  textAssistant: { color: '#E8F4FF' },
-  textError: { color: '#FDA4AF' },
+  textUser: { color: COLORS.cyanBright },
+  textAssistant: { color: COLORS.text },
+  textError: { color: COLORS.roseSoft },
   codeChips: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  codeChip: { backgroundColor: 'rgba(251,191,36,0.14)', borderWidth: 1, borderColor: 'rgba(251,191,36,0.5)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  codeChipStatic: { backgroundColor: 'rgba(251,191,36,0.08)', borderWidth: 1, borderColor: 'rgba(251,191,36,0.3)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  codeChipText: { fontSize: 11, fontWeight: '800', color: '#FBBF24' },
+  codeChip: { backgroundColor: FILLS.codeChipFill, borderWidth: 1, borderColor: FILLS.codeChipBorder, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  codeChipStatic: { backgroundColor: FILLS.codeChipStaticFill, borderWidth: 1, borderColor: FILLS.codeChipStaticBorder, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  codeChipText: { fontSize: 11, fontWeight: '800', color: COLORS.gold },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  input: { flex: 1, minHeight: 44, borderRadius: 12, paddingHorizontal: 14, fontSize: 15, color: '#E8F4FF', backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(103,232,249,0.25)' },
-  sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#67E8F9', alignItems: 'center', justifyContent: 'center' },
-  sendBtnDisabled: { backgroundColor: 'rgba(103,232,249,0.25)' },
-  sendGlyph: { fontSize: 18, color: '#070D1A', fontWeight: '800' },
+  input: { flex: 1, minHeight: 44, borderRadius: 12, paddingHorizontal: 14, fontSize: 15, color: COLORS.text, backgroundColor: FILLS.glassCard, borderWidth: 1, borderColor: FILLS.cyanSoft },
+  sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: COLORS.accent, alignItems: 'center', justifyContent: 'center' },
+  sendBtnDisabled: { backgroundColor: FILLS.cyanSoft },
+  sendGlyph: { fontSize: 18, color: COLORS.background, fontWeight: '800' },
 });

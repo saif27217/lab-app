@@ -25,6 +25,7 @@ import {
   Test,
 } from '@/utils/lab-search';
 import { LAB_TESTS } from '@/utils/labTests';
+import { COLORS, FILLS } from '@/constants/theme';
 
 const MAX_ROWS = 60;
 
@@ -69,7 +70,7 @@ function tatLabel(t: Test): string {
 
 function tatColor(t: Test): string {
   const b = tatBucket(t);
-  return b === 'Fast' ? '#4ADE80' : b === 'Moderate' ? '#FBBF24' : '#FF7B8C';
+  return b === 'Fast' ? COLORS.green : b === 'Moderate' ? COLORS.gold : COLORS.red;
 }
 
 function tatBandText(t: Test): string {
@@ -127,7 +128,7 @@ export default function TestsScreen() {
     : [{ letter: '', tests: shown }];
 
   return (
-    <LinearGradient style={styles.fill} colors={['#070D1A', '#10384C', '#070D1A']}>
+    <LinearGradient style={styles.fill} colors={[COLORS.background, COLORS.backgroundMid, COLORS.background]}>
       <SafeAreaView style={styles.container}>
         <Text style={styles.header}>{"\u2697\uFE0F Lab tests — "}{LAB_TESTS.length} on file</Text>
 
@@ -192,17 +193,17 @@ export default function TestsScreen() {
                   <Text style={[styles.pillText, { color: badgeColor(openTest) }]}>{badgeFor(openTest)}</Text>
                 </View>
                 {vendorFor(openTest) ? (
-                  <View style={[styles.pill, { backgroundColor: 'rgba(103,232,249,0.10)', borderColor: 'rgba(103,232,249,0.5)' }]}>
+                  <View style={[styles.pill, { backgroundColor: FILLS.chipFill, borderColor: FILLS.vendorPillBorder }]}>
                     <Text style={styles.pillText}>{`Vendor · ${vendorFor(openTest)}`}</Text>
                   </View>
                 ) : null}
                 {openTest.dept ? (
-                  <View style={[styles.pill, { backgroundColor: 'rgba(45,190,207,0.12)', borderColor: 'rgba(45,190,207,0.55)' }]}>
+                  <View style={[styles.pill, { backgroundColor: FILLS.deptPillFill, borderColor: FILLS.deptPillBorder }]}>
                     <Text style={styles.pillText}>{`Dept · ${openTest.dept}`}</Text>
                   </View>
                 ) : null}
                 {openTest.mode ? (
-                  <View style={[styles.pill, { backgroundColor: 'rgba(139,92,246,0.12)', borderColor: 'rgba(139,92,246,0.5)' }]}>
+                  <View style={[styles.pill, { backgroundColor: FILLS.modePillFill, borderColor: FILLS.modePillBorder }]}>
                     <Text style={styles.pillText}>{`Mode · ${openTest.mode}`}</Text>
                   </View>
                 ) : null}
@@ -268,28 +269,28 @@ export default function TestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: '#070D1A' },
-  container: { flex: 1, padding: 16, gap: 10, backgroundColor: '#070D1A' },
-  header: { fontSize: 20, fontWeight: '700', color: '#E8F4FF' },
+  fill: { flex: 1, backgroundColor: COLORS.background },
+  container: { flex: 1, padding: 16, gap: 10, backgroundColor: COLORS.background },
+  header: { fontSize: 20, fontWeight: '700', color: COLORS.text },
   searchBox: {
     padding: 12,
     borderRadius: 18,
-    backgroundColor: 'rgba(103,232,249,0.07)',
-    borderColor: 'rgba(103,232,249,0.55)',
+    backgroundColor: FILLS.searchBoxFill,
+    borderColor: FILLS.searchBoxBorder,
     borderWidth: 1,
   },
-  input: { fontSize: 17, color: '#E8F4FF', padding: 4 },
-  matchLine: { fontSize: 14, color: '#67E8F9' },
+  input: { fontSize: 17, color: COLORS.text, padding: 4 },
+  matchLine: { fontSize: 14, color: COLORS.accent },
   resultsScroll: { flex: 1, gap: 6 },
   groupWrap: { gap: 6 },
-  groupHeader: { fontSize: 14, fontWeight: '800', color: '#67E8F9' },
+  groupHeader: { fontSize: 14, fontWeight: '800', color: COLORS.accent },
   pressRow: { padding: 8, borderRadius: 10 },
-  row: { fontSize: 15, color: '#B9CFE8' },
+  row: { fontSize: 15, color: COLORS.textDim },
   badge: { fontSize: 11, fontWeight: '700' },
-  hit: { fontWeight: '800', color: '#67E8F9' },
-  dim: { color: '#B9CFE8' },
+  hit: { fontWeight: '800', color: COLORS.accent },
+  dim: { color: COLORS.textDim },
   footer: { padding: 10, borderRadius: 12 },
-  footerText: { fontSize: 12, color: '#5F7A92' },
+  footerText: { fontSize: 12, color: COLORS.textFaint },
   cardSheet: {
     position: 'absolute',
     left: 16,
@@ -298,14 +299,14 @@ const styles = StyleSheet.create({
     bottom: 10,
     zIndex: 5,
     borderRadius: 18,
-    backgroundColor: 'rgba(13,30,48,0.97)',
-    borderColor: 'rgba(103,232,249,0.45)',
+    backgroundColor: COLORS.elevatedSurface,
+    borderColor: FILLS.sheetCardBorder,
     borderWidth: 1,
     padding: 14,
     gap: 8,
   },
   cardScroll: { flex: 1, gap: 6 },
-  cardTitle: { fontSize: 19, fontWeight: '800', color: '#E8F4FF' },
+  cardTitle: { fontSize: 19, fontWeight: '800', color: COLORS.text },
   pillRow: { flexWrap: 'wrap', flexDirection: 'row', gap: 6 },
   pill: {
     paddingVertical: 3,
@@ -313,7 +314,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     borderWidth: 1,
   },
-  pillText: { fontSize: 11, fontWeight: '700', color: '#C9DCF0' },
+  pillText: { fontSize: 11, fontWeight: '700', color: COLORS.textMuted },
   tatRow: { flexWrap: 'wrap', flexDirection: 'row', gap: 8 },
   tatCell: {
     flexDirection: 'row',
@@ -321,16 +322,16 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 8,
     borderRadius: 10,
-    backgroundColor: 'rgba(103,232,249,0.08)',
+    backgroundColor: FILLS.tatCellFill,
   },
-  tatValue: { fontSize: 15, fontWeight: '800', color: '#67E8F9' },
-  tatLabel: { fontSize: 10, color: '#8FB8CC' },
-  noteLabel: { fontSize: 13, fontWeight: '800', color: '#8FB8CC' },
-  criticalLabel: { fontSize: 13, fontWeight: '900', color: '#FBBF24' },
-  cardMore: { fontSize: 12, fontWeight: '700', color: '#8FB8CC' },
-  tatBand: { fontSize: 11, color: '#8FB8CC' },
-  noteBullet: { fontSize: 13, color: '#C9DCF0', lineHeight: 18, marginLeft: 4 },
-  cardHint: { fontSize: 11, color: '#5F7A92' },
+  tatValue: { fontSize: 15, fontWeight: '800', color: COLORS.accent },
+  tatLabel: { fontSize: 10, color: COLORS.textSubtext },
+  noteLabel: { fontSize: 13, fontWeight: '800', color: COLORS.textSubtext },
+  criticalLabel: { fontSize: 13, fontWeight: '900', color: COLORS.gold },
+  cardMore: { fontSize: 12, fontWeight: '700', color: COLORS.textSubtext },
+  tatBand: { fontSize: 11, color: COLORS.textSubtext },
+  noteBullet: { fontSize: 13, color: COLORS.textMuted, lineHeight: 18, marginLeft: 4 },
+  cardHint: { fontSize: 11, color: COLORS.textFaint },
   closeBtn: {
     position: 'absolute',
     top: 6,
@@ -340,11 +341,11 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(20,40,60,0.9)',
-    borderColor: 'rgba(255,120,140,0.6)',
+    backgroundColor: FILLS.closeFill,
+    borderColor: FILLS.closeBorder,
     borderWidth: 1,
   },
-  closeText: { fontSize: 20, fontWeight: '800', color: '#FF7B8C', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
+  closeText: { fontSize: 20, fontWeight: '800', color: COLORS.red, textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
   pinBtn: {
     position: 'absolute',
     top: 6,
@@ -354,10 +355,10 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(20,40,60,0.9)',
-    borderColor: 'rgba(251,191,36,0.7)',
+    backgroundColor: FILLS.closeFill,
+    borderColor: FILLS.pinBorder,
     borderWidth: 1,
   },
-  pinText: { fontSize: 19, fontWeight: '800', color: '#FBBF24', textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
-  pinTag: { fontSize: 12, fontWeight: '800', color: '#FBBF24' },
+  pinText: { fontSize: 19, fontWeight: '800', color: COLORS.gold, textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false },
+  pinTag: { fontSize: 12, fontWeight: '800', color: COLORS.gold },
 });
