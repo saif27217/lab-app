@@ -4,7 +4,7 @@
 // into the tests tab filtered to that test.
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Animated, Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { selectTests, buildGroqMessages, callGroqApi, extractCodes, stripMarkdown } from '@/utils/chat';
 import { useChatHistory } from '@/hooks/use-chat-history';
 import { COLORS, FILLS } from '@/constants/theme';
@@ -62,6 +62,17 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
     return () => clearTimeout(t);
   }, [messages.length, sending, visible]);
 
+  // subtle entrance: sheet slides up + fades in on open (built-in Animated, no native module)
+  const entrance = useRef(new Animated.Value(0)).current;
+  const translateY = entrance.interpolate({ inputRange: [0, 1], outputRange: [48, 0] });
+  const opacity = entrance.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
+  useEffect(() => {
+    if (!visible) return;
+    entrance.setValue(0);
+    Animated.timing(entrance, { toValue: 1, duration: 220, useNativeDriver: true }).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
+
   if (!visible) return null;
 
   async function send(rawText?: string) {
@@ -110,7 +121,7 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
     <View style={styles.overlay}>
       <Pressable style={styles.backdrop} onPress={onClose} />
       <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={0} style={styles.sheetWrap}>
-      <View style={[styles.sheet, { height: sheetHeight }]}>
+      <Animated.View style={[styles.sheet, { height: sheetHeight }, { opacity, transform: [{ translateY }] }]}>
         <View style={styles.header}>
           <Image source={require('../../assets/icons/fab_chat.png')} style={styles.headerIcon} />
           <View style={styles.headerText}>
@@ -186,11 +197,15 @@ export default function ChatSheet({ visible, onClose }: ChatSheetProps) {
             returnKeyType="send"
             onSubmitEditing={() => send()}
           />
-          <Pressable onPress={() => send()} disabled={!input.trim() || sending} style={[styles.sendBtn, (!input.trim() || sending) && styles.sendBtnDisabled]}>
-            <Text style={styles.sendGlyph}>→</Text>
+          <Pressable onPress={() => send()} disabled={!input.trim() || sending} style={[styles.sendBtn, (!input.trim() || sending) && styles.sendBtnDisabled]} accessibilityLabel="Send message">
+            {sending ? (
+              <ActivityIndicator size="small" color={COLORS.background} />
+            ) : (
+              <Text style={styles.sendGlyph}>→</Text>
+            )}
           </Pressable>
         </View>
-      </View>
+      </Animated.View>
       </KeyboardAvoidingView>
     </View>
   );
@@ -201,7 +216,7 @@ const styles = StyleSheet.create({
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: FILLS.backdrop },
   sheetWrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   sheet: { backgroundColor: COLORS.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderColor: FILLS.cyanSoft, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 8 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderColor: FILLS.cyanSoft, paddingBottom: 10 },
   headerIcon: { width: 30, height: 30 },
   headerText: { flex: 1, gap: 2 },
   title: { fontSize: 16, fontWeight: '800', color: COLORS.text },
