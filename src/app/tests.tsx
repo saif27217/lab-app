@@ -26,6 +26,8 @@ import {
 } from '@/utils/lab-search';
 import { LAB_TESTS } from '@/utils/labTests';
 import { COLORS, FILLS, SHADOWS } from '@/constants/theme';
+import { TypeBadge } from '@/components/ui/TypeBadge';
+import { FilterChips, type ChipItem } from '@/components/ui/FilterChips';
 
 const MAX_ROWS = 60;
 
@@ -163,9 +165,7 @@ export default function TestsScreen() {
                 >
                   <Text style={styles.row}>
                     {rowSegments(t, query)}
-                    <Text style={[styles.badge, { color: badgeColor(t) }]}>
-                      {`  ${badgeFor(t)}${t.proc_type === 'OutSource' ? ` · ${vendorFor(t)}` : ''}`}
-                    </Text>
+                    <TypeBadge t={t} />
                     <Text style={[styles.badge, { color: tatColor(t) }]}>{` ${tatIcon(t)} ${tatLabel(t)}`}</Text>
                   </Text>
                   <Text style={styles.tatBand}>{tatBandText(t)}</Text>
@@ -188,26 +188,12 @@ export default function TestsScreen() {
               {favNames.includes(openTest.name) ? (
                 <Text style={styles.pinTag}>{'\u2B50 pinned \u2014 tap \u2605 to unpin'}</Text>
               ) : null}
-              <View style={styles.pillRow}>
-                <View style={[styles.pill, { backgroundColor: badgeBg(openTest), borderColor: badgeBorderColor(openTest) }]}>
-                  <Text style={[styles.pillText, { color: badgeColor(openTest) }]}>{badgeFor(openTest)}</Text>
-                </View>
-                {vendorFor(openTest) ? (
-                  <View style={[styles.pill, { backgroundColor: FILLS.chipFill, borderColor: FILLS.vendorPillBorder }]}>
-                    <Text style={styles.pillText}>{`Vendor · ${vendorFor(openTest)}`}</Text>
-                  </View>
-                ) : null}
-                {openTest.dept ? (
-                  <View style={[styles.pill, { backgroundColor: FILLS.deptPillFill, borderColor: FILLS.deptPillBorder }]}>
-                    <Text style={styles.pillText}>{`Dept · ${openTest.dept}`}</Text>
-                  </View>
-                ) : null}
-                {openTest.mode ? (
-                  <View style={[styles.pill, { backgroundColor: FILLS.modePillFill, borderColor: FILLS.modePillBorder }]}>
-                    <Text style={styles.pillText}>{`Mode · ${openTest.mode}`}</Text>
-                  </View>
-                ) : null}
-              </View>
+              <FilterChips items={[
+                { label: badgeFor(openTest), fill: badgeBg(openTest), border: badgeBorderColor(openTest), textColor: badgeColor(openTest) },
+                ...(vendorFor(openTest) ? [{ label: `Vendor · ${vendorFor(openTest)}`, fill: FILLS.chipFill, border: FILLS.vendorPillBorder }] : []),
+                ...(openTest.dept ? [{ label: `Dept · ${openTest.dept}`, fill: FILLS.deptPillFill, border: FILLS.deptPillBorder }] : []),
+                ...(openTest.mode ? [{ label: `Mode · ${openTest.mode}`, fill: FILLS.modePillFill, border: FILLS.modePillBorder }] : []),
+              ]} />
               <View style={styles.tatRow}>
                 {tatCells(openTest).map((c, k) => (
                   <View key={k} style={styles.tatCell}>
@@ -308,14 +294,6 @@ const styles = StyleSheet.create({
   },
   cardScroll: { flex: 1, gap: 6 },
   cardTitle: { fontSize: 19, fontWeight: '800', color: COLORS.text },
-  pillRow: { flexWrap: 'wrap', flexDirection: 'row', gap: 6 },
-  pill: {
-    paddingVertical: 3,
-    paddingHorizontal: 8,
-    borderRadius: 9,
-    borderWidth: 1,
-  },
-  pillText: { fontSize: 11, fontWeight: '700', color: COLORS.textMuted },
   tatRow: { flexWrap: 'wrap', flexDirection: 'row', gap: 8 },
   tatCell: {
     flexDirection: 'row',

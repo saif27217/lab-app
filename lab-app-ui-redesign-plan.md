@@ -58,3 +58,22 @@ open (the AsyncStorage lesson). Therefore:
 - `npx tsc --noEmit` clean
 - Visual check on device after each phase (publish to `development` branch)
 - Each phase = one commit, pushed; OTA published per phase with --environment development
+
+## Phase 6 — Further UI polish (post-redesign, from updated sexy-expo ch13)
+Status: planned · pure RN primitives only (OTA-safe — no new native modules)
+Source: updated sexy-expo skill ch13 (Slick UI toolkit, verified recipes)
+
+### 6a — Extract TypeBadge + FilterChips primitives
+- New src/components/ui/TypeBadge.tsx — pill badge (type color from record, size prop)
+- New src/components/ui/FilterChips.tsx — chips row (active fill vs outlined, scrollable)
+- Apply to tests tab: inline badge Text in rows -> TypeBadge; detail card dept/vendor/mode pills -> FilterChips
+### 6b — SearchInput with clear button
+- New src/components/ui/SearchInput.tsx — icon-left field + trailing clear button (only when value present)
+- Apply to tests tab search box (currently has no clear path)
+### 6c — StatBar for TAT display in the detail card
+- New src/components/ui/StatBar.tsx — label + value row over a % fill track
+- Apply to tests detail card (TAT cells currently plain text)
+### 6d — AppHeader for stats + tests tabs
+- New src/components/ui/AppHeader.tsx — title + optional right slot, SafeAreaView padding
+- Apply to stats/tests (home keeps its gradient hero — already distinctive)
+### Still excluded (unchanged): blur/glass modals, reanimated parallax hero, haptics, SF Symbols, expo-image
