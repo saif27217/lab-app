@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LAB_TEST_RECORDS } from '@/utils/lab-search';
+import { AppHeader } from '@/components/ui/AppHeader';
 import { COLORS, FILLS, SHADOWS } from '@/constants/theme';
 
 export default function StatsScreen() {
@@ -19,7 +20,7 @@ export default function StatsScreen() {
   return (
     <LinearGradient style={styles.fill} colors={[COLORS.background, COLORS.backgroundMid, COLORS.background]}>
       <SafeAreaView style={styles.container}>
-        <Text style={styles.title}>{"\u{1F4CA} Catalog stats"}</Text>
+        <AppHeader title={"\u{1F4CA} Catalog stats"} />
         <View style={styles.card}>
           <Text style={styles.big}>{total}</Text>
           <Text style={styles.label}>tests on file</Text>
@@ -48,7 +49,6 @@ export default function StatsScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: COLORS.background },
   container: { flex: 1, padding: 16, gap: 12, backgroundColor: COLORS.background },
-  title: { fontSize: 24, fontWeight: '700', color: COLORS.text },
   card: {
     flex: 1,
     padding: 16,

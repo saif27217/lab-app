@@ -29,6 +29,7 @@ import { TypeBadge } from '@/components/ui/TypeBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { FilterChips, type ChipItem } from '@/components/ui/FilterChips';
 import { StatBar } from '@/components/ui/StatBar';
+import { AppHeader } from '@/components/ui/AppHeader';
 
 const MAX_ROWS = 60;
 
@@ -133,7 +134,7 @@ export default function TestsScreen() {
   return (
     <LinearGradient style={styles.fill} colors={[COLORS.background, COLORS.backgroundMid, COLORS.background]}>
       <SafeAreaView style={styles.container}>
-        <Text style={styles.header}>{"\u2697\uFE0F Lab tests — "}{LAB_TESTS.length} on file</Text>
+        <AppHeader title={`\u2697\uFE0F Lab tests — ${LAB_TESTS.length} on file`} />
 
         <SearchInput
           value={query}
@@ -253,7 +254,6 @@ export default function TestsScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: COLORS.background },
   container: { flex: 1, padding: 16, gap: 10, backgroundColor: COLORS.background },
-  header: { fontSize: 20, fontWeight: '700', color: COLORS.text },
   searchBox: {
     padding: 12,
     borderRadius: 18,
