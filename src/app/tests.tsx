@@ -28,6 +28,7 @@ import { COLORS, FILLS, SHADOWS } from '@/constants/theme';
 import { TypeBadge } from '@/components/ui/TypeBadge';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { FilterChips, type ChipItem } from '@/components/ui/FilterChips';
+import { StatBar } from '@/components/ui/StatBar';
 
 const MAX_ROWS = 60;
 
@@ -194,10 +195,7 @@ export default function TestsScreen() {
               ]} />
               <View style={styles.tatRow}>
                 {tatCells(openTest).map((c, k) => (
-                  <View key={k} style={styles.tatCell}>
-                    <Text style={styles.tatValue}>{fmtMin(c.value)}</Text>
-                    <Text style={styles.tatLabel}>{c.label}</Text>
-                  </View>
+                  <StatBar key={k} label={c.label} valueMinutes={c.value} maxMinutes={worstTatMinutes(openTest)} />
                 ))}
               </View>
               <Text style={styles.tatBand}>{tatBandText(openTest)}</Text>
@@ -291,17 +289,7 @@ const styles = StyleSheet.create({
   },
   cardScroll: { flex: 1, gap: 6 },
   cardTitle: { fontSize: 19, fontWeight: '800', color: COLORS.text },
-  tatRow: { flexWrap: 'wrap', flexDirection: 'row', gap: 8 },
-  tatCell: {
-    flexDirection: 'row',
-    gap: 6,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 10,
-    backgroundColor: FILLS.tatCellFill,
-  },
-  tatValue: { fontSize: 15, fontWeight: '800', color: COLORS.accent },
-  tatLabel: { fontSize: 10, color: COLORS.textSubtext },
+  tatRow: { flexDirection: 'column', gap: 6 },
   noteLabel: { fontSize: 13, fontWeight: '800', color: COLORS.textSubtext },
   criticalLabel: { fontSize: 13, fontWeight: '900', color: COLORS.gold },
   cardMore: { fontSize: 12, fontWeight: '700', color: COLORS.textSubtext },
