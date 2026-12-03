@@ -2,7 +2,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet } from 'react-native';
 import { ScrollView } from 'react-native';
 import { Text } from 'react-native';
-import { TextInput } from 'react-native';
 import { View } from 'react-native';
 import { Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,6 +26,7 @@ import {
 import { LAB_TESTS } from '@/utils/labTests';
 import { COLORS, FILLS, SHADOWS } from '@/constants/theme';
 import { TypeBadge } from '@/components/ui/TypeBadge';
+import { SearchInput } from '@/components/ui/SearchInput';
 import { FilterChips, type ChipItem } from '@/components/ui/FilterChips';
 
 const MAX_ROWS = 60;
@@ -134,14 +134,12 @@ export default function TestsScreen() {
       <SafeAreaView style={styles.container}>
         <Text style={styles.header}>{"\u2697\uFE0F Lab tests — "}{LAB_TESTS.length} on file</Text>
 
-        <View style={styles.searchBox}>
-          <TextInput
-            style={styles.input}
-            multiline={false}
-            autoCorrect={false}
-            onChangeText={onText}
-          />
-        </View>
+        <SearchInput
+          value={query}
+          onChangeText={onText}
+          placeholder="Search by name or code…"
+          style={styles.searchBox}
+        />
 
         <Text style={styles.matchLine}>
           {query
@@ -265,7 +263,6 @@ const styles = StyleSheet.create({
     borderColor: FILLS.searchBoxBorder,
     borderWidth: 1,
   },
-  input: { fontSize: 17, color: COLORS.text, padding: 4 },
   matchLine: { fontSize: 14, color: COLORS.accent },
   resultsScroll: { flex: 1, gap: 6 },
   groupWrap: { gap: 6 },
